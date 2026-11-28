@@ -1,5 +1,5 @@
 {
-  "fetched_at": "2026-11-28T00:16:01.764980+00:00",
+  "fetched_at": "2026-11-28T18:34:12.364251+00:00",
   "data": {
     "leagues": [
       {
@@ -31,7 +31,7 @@
               "full",
               "default"
             ],
-            "lastUpdated": "2026-11-27T20:46Z"
+            "lastUpdated": "2026-11-28T09:41Z"
           },
           {
             "href": "https://a.espncdn.com/combiner/i?img=/redesign/assets/img/icons/ESPN-icon-tennis.png",
@@ -42,7 +42,7 @@
               "full",
               "dark"
             ],
-            "lastUpdated": "2026-11-27T20:46Z"
+            "lastUpdated": "2026-11-28T09:41Z"
           }
         ],
         "calendarType": "day",
@@ -5213,20 +5213,20 @@
               {
                 "id": "186841",
                 "uid": "s:850~l:900~e:867-2026~c:186841",
-                "date": "2026-11-28T15:00Z",
-                "startDate": "2026-11-28T15:00Z",
+                "date": "2026-11-28T15:10Z",
+                "startDate": "2026-11-28T15:10Z",
                 "timeValid": true,
                 "recent": false,
                 "status": {
-                  "period": 1,
+                  "period": 2,
                   "type": {
-                    "id": "1",
-                    "name": "STATUS_SCHEDULED",
-                    "state": "pre",
-                    "completed": false,
-                    "description": "Scheduled",
-                    "detail": "Sat, November 28th at 10:00 AM EST",
-                    "shortDetail": "11/28 - 10:00 AM EST"
+                    "id": "3",
+                    "name": "STATUS_FINAL",
+                    "state": "post",
+                    "completed": true,
+                    "description": "Final",
+                    "detail": "Final",
+                    "shortDetail": "Final"
                   }
                 },
                 "venue": {
@@ -5238,7 +5238,12 @@
                     "periods": 3
                   }
                 },
-                "notes": [],
+                "notes": [
+                  {
+                    "text": "(6) Guiomar Maristany Zuleta De Reales (ESP) bt Varvara Lepchenko (USA) 6-0 6-2",
+                    "type": "event"
+                  }
+                ],
                 "geoBroadcasts": [],
                 "broadcasts": [],
                 "broadcast": "",
@@ -5249,6 +5254,17 @@
                     "type": "athlete",
                     "order": 2,
                     "homeAway": "away",
+                    "winner": false,
+                    "linescores": [
+                      {
+                        "value": 0.0,
+                        "winner": false
+                      },
+                      {
+                        "value": 2.0,
+                        "winner": false
+                      }
+                    ],
                     "athlete": {
                       "guid": "abb46dba-4c61-b31d-df08-cfa4a24403d1",
                       "displayName": "Varvara Lepchenko",
@@ -5286,9 +5302,20 @@
                     "type": "athlete",
                     "order": 1,
                     "homeAway": "home",
+                    "winner": true,
                     "curatedRank": {
                       "current": 6
                     },
+                    "linescores": [
+                      {
+                        "value": 6.0,
+                        "winner": true
+                      },
+                      {
+                        "value": 6.0,
+                        "winner": true
+                      }
+                    ],
                     "athlete": {
                       "guid": "11dd9669-ff02-3c8b-b611-fd33ced01346",
                       "displayName": "Guiomar Maristany Zuleta De Reales",
@@ -5339,17 +5366,17 @@
                 "date": "2026-11-28T17:00Z",
                 "startDate": "2026-11-28T17:00Z",
                 "timeValid": true,
-                "recent": false,
+                "recent": true,
                 "status": {
-                  "period": 1,
+                  "period": 2,
                   "type": {
-                    "id": "1",
-                    "name": "STATUS_SCHEDULED",
-                    "state": "pre",
+                    "id": "2",
+                    "name": "STATUS_IN_PROGRESS",
+                    "state": "in",
                     "completed": false,
-                    "description": "Scheduled",
-                    "detail": "Sat, November 28th at 12:00 PM EST",
-                    "shortDetail": "11/28 - 12:00 PM EST"
+                    "description": "In Progress",
+                    "detail": "2nd Set",
+                    "shortDetail": "2nd"
                   }
                 },
                 "venue": {
@@ -5361,7 +5388,12 @@
                     "periods": 3
                   }
                 },
-                "notes": [],
+                "notes": [
+                  {
+                    "text": "(8) Veronika Erjavec (SLO) leads (5) Julia Riera (ARG) 7-6 (7-4) 4-1",
+                    "type": "event"
+                  }
+                ],
                 "geoBroadcasts": [],
                 "broadcasts": [],
                 "broadcast": "",
@@ -5372,9 +5404,20 @@
                     "type": "athlete",
                     "order": 2,
                     "homeAway": "away",
+                    "possession": false,
                     "curatedRank": {
                       "current": 5
                     },
+                    "linescores": [
+                      {
+                        "value": 6.0,
+                        "tiebreak": 4,
+                        "winner": false
+                      },
+                      {
+                        "value": 1.0
+                      }
+                    ],
                     "athlete": {
                       "guid": "e9d09cae-b708-3f38-8cd7-d721730a0a46",
                       "displayName": "Julia Riera",
@@ -5412,9 +5455,20 @@
                     "type": "athlete",
                     "order": 1,
                     "homeAway": "home",
+                    "possession": true,
                     "curatedRank": {
                       "current": 8
                     },
+                    "linescores": [
+                      {
+                        "value": 7.0,
+                        "tiebreak": 7,
+                        "winner": true
+                      },
+                      {
+                        "value": 4.0
+                      }
+                    ],
                     "athlete": {
                       "guid": "45a384a9-ebbe-3616-baf7-28421f08dbda",
                       "displayName": "Veronika Erjavec",
@@ -5447,6 +5501,11 @@
                     "statistics": []
                   }
                 ],
+                "situation": {
+                  "onFirst": false,
+                  "onSecond": false,
+                  "onThird": false
+                },
                 "tournamentId": 867,
                 "type": {
                   "id": "2",
@@ -5493,16 +5552,42 @@
                 "broadcast": "",
                 "competitors": [
                   {
-                    "id": "-4",
-                    "uid": "s:850~l:900~a:-4",
+                    "id": "12957",
+                    "uid": "s:850~l:900~a:12957",
                     "type": "athlete",
                     "order": 2,
                     "homeAway": "away",
+                    "curatedRank": {
+                      "current": 6
+                    },
                     "athlete": {
-                      "displayName": "TBD",
-                      "shortName": "TBD",
-                      "fullName": "TBD",
-                      "links": []
+                      "guid": "11dd9669-ff02-3c8b-b611-fd33ced01346",
+                      "displayName": "Guiomar Maristany Zuleta De Reales",
+                      "shortName": "G. Maristany Zuleta De Reales",
+                      "fullName": "Guiomar Maristany Zuleta De Reales",
+                      "flag": {
+                        "href": "https://a.espncdn.com/i/teamlogos/countries/500/esp.png",
+                        "alt": "Spain",
+                        "rel": [
+                          "country-flag"
+                        ]
+                      },
+                      "links": [
+                        {
+                          "language": "en-US",
+                          "rel": [
+                            "playercard",
+                            "desktop",
+                            "athlete"
+                          ],
+                          "href": "https://www.espn.com/tennis/player/_/id/12957/guiomar-maristany-zuleta-de-reales",
+                          "text": "Player Card",
+                          "shortText": "Player Card",
+                          "isExternal": false,
+                          "isPremium": false,
+                          "isHidden": false
+                        }
+                      ]
                     },
                     "statistics": []
                   },
@@ -6638,10 +6723,10 @@
               {
                 "id": "186848",
                 "uid": "s:850~l:900~e:867-2026~c:186848",
-                "date": "2026-11-28T18:30Z",
-                "startDate": "2026-11-28T18:30Z",
+                "date": "2026-11-28T19:00Z",
+                "startDate": "2026-11-28T19:00Z",
                 "timeValid": true,
-                "recent": false,
+                "recent": true,
                 "status": {
                   "period": 1,
                   "type": {
@@ -6650,8 +6735,8 @@
                     "state": "pre",
                     "completed": false,
                     "description": "Scheduled",
-                    "detail": "Sat, November 28th at 1:30 PM EST",
-                    "shortDetail": "11/28 - 1:30 PM EST"
+                    "detail": "Sat, November 28th at 2:00 PM EST",
+                    "shortDetail": "11/28 - 2:00 PM EST"
                   }
                 },
                 "venue": {
