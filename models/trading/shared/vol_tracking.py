@@ -8,6 +8,7 @@ checks on the How Much To Buy page are logged too and emailed when they resolve.
 Read-only: changes nothing in any trading engine.
 """
 import logging
+import os
 import math
 from datetime import datetime, timezone
 
@@ -376,8 +377,11 @@ def daily_job(force: bool = False) -> dict:
             have = conn.execute("SELECT COUNT(*) c FROM vol_forecast_log WHERE source IN ('auto','manual') AND as_of=? AND horizon=?", (latest, HORIZON)).fetchone()["c"]
         res["forecast"] = {"status": "already_done_for_" + latest} if have > 5 else forecast_universe(HORIZON, bars)
     try:
-        _fx_refresh_if_due()
-        res["fx"] = forecast_fx(HORIZON)
+        if os.environ.get("FX_ENABLED", "0") == "1":   # Forex is dormant by default (user decision 2026-11-29)
+            _fx_refresh_if_due()
+            res["fx"] = forecast_fx(HORIZON)
+        else:
+            res["fx"] = {"status": "dormant (set FX_ENABLED=1 in .env to turn forex back on)"}
     except Exception as e:
         res["fx"] = {"error": type(e).__name__}
     res["resolved"] = resolve_forecasts()
