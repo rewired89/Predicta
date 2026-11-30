@@ -13769,3 +13769,5 @@ fetchers/health_check.py: run_health_check() -> {headline, checks[{status ok|war
 - Ideas + Forex pages (2026-11-13): routes `/trade/ideas`, `/trade/ideas/data`, `/trade/forex` in `app.py`; `vol_tracking.open_ideas`; templates `trading_ideas.html`, `trading_forex.html`; hub cards in `trading_hub.html`; `track` param on `/trade/volatility/data`.
 - Prime levels test (2026-11-21): `models/trading/horizon/levels.py` (`level_features_from_prices`, `add_level_features`, `run_levels_test`), `backtest.walk_forward(cols=)`; route `/trade/horizon/levels-test`. Test: `tests/test_levels.py`.
 - Online-learning test (2026-11-30): `models/trading/horizon/online.py` (`walk`, `run_online_test`, `VARIANTS`); route `/trade/horizon/online-test`. Test: `tests/test_online.py`.
+
+- `models/trading/horizon/factors.py`: `factor_scores`, `run_factor_test(bars, horizon)` (famous-factor scoreboard); route `GET /trade/horizon/factors-test` in app.py; test `tests/test_factors.py`.

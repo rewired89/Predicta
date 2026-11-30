@@ -3883,6 +3883,14 @@ def horizon_online_test(horizon: int = 5, target: str = "vol"):
     return run_online_test(horizon=max(2, min(horizon, 60)), kind="direction" if target == "direction" else "vol")
 
 
+@app.get("/trade/horizon/factors-test")
+def horizon_factors_test(horizon: int = 20):
+    """Scoreboard of famous published rules (momentum, reversal, low-vol, 52-week high) on our recorded bars."""
+    from models.trading.horizon.features import load_bars
+    from models.trading.horizon.factors import run_factor_test
+    return run_factor_test(load_bars(), horizon=max(5, min(horizon, 60)))
+
+
 @app.get("/trade/horizon/levels-test")
 def horizon_levels_test(horizon: int = 5):
     """Do prime-number (or round-number) price levels improve the stock forecast? Compared with random levels of equal spacing."""
