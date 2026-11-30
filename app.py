@@ -3876,6 +3876,13 @@ def horizon_backtest(horizon: int = 5):
     return out
 
 
+@app.get("/trade/horizon/online-test")
+def horizon_online_test(horizon: int = 5, target: str = "vol"):
+    """Does learning more often / counting recent days more improve the swing forecast (target=vol) or the beat-the-market forecast (target=direction)?"""
+    from models.trading.horizon.online import run_online_test
+    return run_online_test(horizon=max(2, min(horizon, 60)), kind="direction" if target == "direction" else "vol")
+
+
 @app.get("/trade/horizon/levels-test")
 def horizon_levels_test(horizon: int = 5):
     """Do prime-number (or round-number) price levels improve the stock forecast? Compared with random levels of equal spacing."""
