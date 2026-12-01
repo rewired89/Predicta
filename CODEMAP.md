@@ -13771,3 +13771,5 @@ fetchers/health_check.py: run_health_check() -> {headline, checks[{status ok|war
 - Online-learning test (2026-11-30): `models/trading/horizon/online.py` (`walk`, `run_online_test`, `VARIANTS`); route `/trade/horizon/online-test`. Test: `tests/test_online.py`.
 
 - `models/trading/horizon/factors.py`: `factor_scores`, `run_factor_test(bars, horizon)` (famous-factor scoreboard); route `GET /trade/horizon/factors-test` in app.py; test `tests/test_factors.py`.
+
+- `models/trading/shared/research_registry.py`: `register_test`, `record_result`, `sidak_alpha`, `registry_report`, `freeze_forecasts`, `verify_chain`; routes `/trade/research/{registry,register,freeze-forecasts,verify-chain}`; called from `vol_tracking.daily_job`; test `tests/test_research_registry.py`.

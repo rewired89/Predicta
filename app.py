@@ -3883,6 +3883,31 @@ def horizon_online_test(horizon: int = 5, target: str = "vol"):
     return run_online_test(horizon=max(2, min(horizon, 60)), kind="direction" if target == "direction" else "vol")
 
 
+@app.get("/trade/research/registry")
+def research_registry_report():
+    """How many tests have been run, and how strict the bar for the next one must be."""
+    from models.trading.shared.research_registry import registry_report
+    return registry_report()
+
+
+@app.post("/trade/research/register")
+def research_register(name: str, hypothesis: str, metric: str, pass_rule: str):
+    from models.trading.shared.research_registry import register_test
+    return register_test(name, hypothesis, metric, pass_rule)
+
+
+@app.post("/trade/research/freeze-forecasts")
+def research_freeze(day: str | None = None):
+    from models.trading.shared.research_registry import freeze_forecasts
+    return freeze_forecasts(day)
+
+
+@app.get("/trade/research/verify-chain")
+def research_verify():
+    from models.trading.shared.research_registry import verify_chain
+    return verify_chain()
+
+
 @app.get("/trade/horizon/factors-test")
 def horizon_factors_test(horizon: int = 20):
     """Scoreboard of famous published rules (momentum, reversal, low-vol, 52-week high) on our recorded bars."""

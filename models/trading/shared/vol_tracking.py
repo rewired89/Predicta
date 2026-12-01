@@ -384,6 +384,11 @@ def daily_job(force: bool = False) -> dict:
             res["fx"] = {"status": "dormant (set FX_ENABLED=1 in .env to turn forex back on)"}
     except Exception as e:
         res["fx"] = {"error": type(e).__name__}
+    try:   # forward proof: hash today's forecasts into a tamper-evident chain
+        from models.trading.shared.research_registry import freeze_forecasts
+        res["freeze"] = freeze_forecasts()
+    except Exception as e:
+        res["freeze"] = {"error": type(e).__name__}
     res["resolved"] = resolve_forecasts()
     res["alerts"] = send_alerts() if notify.email_configured() else {"sent": [], "note": "email not set up"}
     return res
