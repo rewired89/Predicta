@@ -384,6 +384,11 @@ def daily_job(force: bool = False) -> dict:
             res["fx"] = {"status": "dormant (set FX_ENABLED=1 in .env to turn forex back on)"}
     except Exception as e:
         res["fx"] = {"error": type(e).__name__}
+    try:   # measure real bid/ask spreads (regular hours only; skipped otherwise)
+        from models.trading.shared.exec_cost import record_spreads
+        res["spreads"] = record_spreads()
+    except Exception as e:
+        res["spreads"] = {"error": type(e).__name__}
     try:   # forward proof: hash today's forecasts into a tamper-evident chain
         from models.trading.shared.research_registry import freeze_forecasts
         res["freeze"] = freeze_forecasts()

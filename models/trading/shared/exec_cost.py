@@ -1,0 +1,131 @@
+"""
+Execution-cost measurement (2026-12-01, chunk 3 of the 'deeper, not bigger' plan). Read-only, changes no engine.
+
+Every backtest here charges 10 bps per side. This records the REAL bid/ask spread of the stocks Predicta trades
+(during regular hours only, so stale after-hours quotes don't pollute it) and reports, by price bucket, what a
+round trip actually costs, so the 10 bps assumption is checked, not trusted.
+
+Caveat: Alpaca's free feed is IEX only (one exchange), whose top-of-book is often wider than the true national
+best bid/offer, so these spreads are an UPPER bound on what a retail order really pays.
+"""
+import logging
+from datetime import datetime, timezone
+
+import numpy as np
+import requests
+
+from db.database import get_db
+
+log = logging.getLogger("exec_cost")
+ASSUMED_PER_SIDE_BPS = 10.0
+BUCKETS = [("under $2", 0, 2), ("$2-5", 2, 5), ("$5-10", 5, 10), ("$10-20", 10, 20), ("over $20", 20, 1e9)]
+_DDL = """CREATE TABLE IF NOT EXISTS quote_spread_log (
+    id INTEGER PRIMARY KEY, symbol TEXT NOT NULL, taken_at TEXT NOT NULL, bid REAL NOT NULL, ask REAL NOT NULL,
+    mid REAL NOT NULL, spread_bps REAL NOT NULL, quote_ts TEXT)"""
+
+
+def _ensure(conn):
+    conn.execute(_DDL)
+
+
+def in_regular_hours(now_utc=None) -> bool:
+    try:
+        from zoneinfo import ZoneInfo
+        now = (now_utc or datetime.now(timezone.utc)).astimezone(ZoneInfo("America/New_York"))
+    except Exception:
+        return False
+    if now.weekday() >= 5:
+        return False
+    minutes = now.hour * 60 + now.minute
+    return 10 * 60 <= minutes <= 15 * 60 + 30   # skip the volatile open and close
+
+
+def _fetch_snapshots(symbols: list) -> dict:
+    from fetchers.alpaca import DATA_BASE_URL, _headers
+    out = {}
+    for i in range(0, len(symbols), 100):
+        chunk = symbols[i:i + 100]
+        try:
+            r = requests.get(f"{DATA_BASE_URL}/v2/stocks/snapshots", headers=_headers(),
+                             params={"symbols": ",".join(chunk), "feed": "iex"}, timeout=30)
+            r.raise_for_status()
+            out.update(r.json())
+        except Exception as e:
+            log.warning(f"[SPREAD] chunk failed: {e}")
+    return out
+
+
+def _symbols() -> list:
+    syms = set()
+    try:
+        from fetchers.market_data_recorder import _universe
+        syms |= set(_universe())
+    except Exception:
+        pass
+    with get_db() as conn:
+        for r in conn.execute("SELECT DISTINCT symbol FROM intraday_trades WHERE exit_time IS NULL"):
+            syms.add(r["symbol"])
+    return sorted(s for s in syms if s)
+
+
+def record_spreads(symbols=None, force: bool = False, now_utc=None) -> dict:
+    if not force and not in_regular_hours(now_utc):
+        return {"status": "skipped (outside regular hours, quotes would be stale)"}
+    symbols = symbols or _symbols()
+    snaps = _fetch_snapshots(symbols)
+    now = (now_utc or datetime.now(timezone.utc)).isoformat()
+    rows = []
+    for sym, s in snaps.items():
+        q = (s or {}).get("latestQuote") or {}
+        bid, ask = q.get("bp") or 0, q.get("ap") or 0
+        if bid <= 0 or ask <= 0 or ask < bid:
+            continue
+        mid = (bid + ask) / 2
+        rows.append((sym, now, bid, ask, mid, (ask - bid) / mid * 1e4, q.get("t")))
+    with get_db() as conn:
+        _ensure(conn)
+        conn.executemany("INSERT INTO quote_spread_log (symbol,taken_at,bid,ask,mid,spread_bps,quote_ts) VALUES (?,?,?,?,?,?,?)", rows)
+    return {"status": "ok", "asked": len(symbols), "stored": len(rows)}
+
+
+def report() -> dict:
+    with get_db() as conn:
+        _ensure(conn)
+        rows = [dict(r) for r in conn.execute("SELECT symbol, mid, spread_bps FROM quote_spread_log")]
+        ideas = [dict(r) for r in conn.execute(
+            "SELECT symbol, side, engine, entry_price, target1_price FROM intraday_trades "
+            "WHERE exit_time IS NULL AND engine IN ('low_value','automaton','high_value')")]
+    if len(rows) < 30:
+        return {"status": "too few quotes", "quotes": len(rows),
+                "hint": "quotes are recorded hourly 10:00-15:30 New York time on trading days"}
+    buckets = []
+    for name, lo, hi in BUCKETS:
+        v = np.array([r["spread_bps"] for r in rows if lo <= r["mid"] < hi])
+        if len(v) < 5:
+            continue
+        med = float(np.median(v))
+        buckets.append({"price": name, "quotes": int(len(v)), "median_round_trip_bps": round(med, 1),
+                        "p90_round_trip_bps": round(float(np.percentile(v, 90)), 1),
+                        "assumed_round_trip_bps": 2 * ASSUMED_PER_SIDE_BPS,
+                        "verdict": "assumption too LOW" if med > 2 * ASSUMED_PER_SIDE_BPS else "assumption OK"})
+    last = {}
+    for r in rows:
+        last[r["symbol"]] = r["spread_bps"]
+    checked = []
+    for t in ideas:
+        sp = last.get(t["symbol"])
+        if sp is None or not t["entry_price"] or not t["target1_price"]:
+            continue
+        target_bps = abs(t["target1_price"] - t["entry_price"]) / t["entry_price"] * 1e4
+        checked.append({"symbol": t["symbol"], "engine": t["engine"], "round_trip_bps": round(sp, 1),
+                        "target_bps": round(target_bps), "cost_share_of_target_pct": round(sp / target_bps * 100, 1)})
+    worst = sorted(checked, key=lambda x: -x["cost_share_of_target_pct"])[:10]
+    too_low = [b for b in buckets if b["verdict"] == "assumption too LOW"]
+    return {
+        "status": "ok", "quotes": len(rows), "buckets": buckets, "open_ideas_cost_check": worst,
+        "plain": ("Real spreads are wider than the 10 bps per side the backtests assume for: "
+                  + ", ".join(b["price"] for b in too_low) + ". Earlier results are too optimistic for those stocks.")
+        if too_low else "Measured spreads are within the 10 bps per side the backtests assume.",
+        "caveat": "Free IEX-only quotes are often wider than the true national best bid/offer, so these are an upper bound.",
+        "not_measured": "Real fill slippage (fill price vs signal price) is not measured yet; it needs engine fills that store the signal price.",
+    }

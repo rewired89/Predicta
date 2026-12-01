@@ -3891,6 +3891,19 @@ def horizon_har_test(horizon: int = 5):
     return run_har_test(load_bars(), horizon=max(2, min(horizon, 20)))
 
 
+@app.get("/trade/execution-costs")
+def execution_costs():
+    """Real bid/ask spreads by price bucket vs the 10 bps per side the backtests assume."""
+    from models.trading.shared.exec_cost import report
+    return report()
+
+
+@app.post("/trade/execution-costs/record")
+def execution_costs_record(force: bool = False):
+    from models.trading.shared.exec_cost import record_spreads
+    return record_spreads(force=force)
+
+
 @app.get("/trade/research/registry")
 def research_registry_report():
     """How many tests have been run, and how strict the bar for the next one must be."""
