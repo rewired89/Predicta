@@ -13773,3 +13773,5 @@ fetchers/health_check.py: run_health_check() -> {headline, checks[{status ok|war
 - `models/trading/horizon/factors.py`: `factor_scores`, `run_factor_test(bars, horizon)` (famous-factor scoreboard); route `GET /trade/horizon/factors-test` in app.py; test `tests/test_factors.py`.
 
 - `models/trading/shared/research_registry.py`: `register_test`, `record_result`, `sidak_alpha`, `registry_report`, `freeze_forecasts`, `verify_chain`; routes `/trade/research/{registry,register,freeze-forecasts,verify-chain}`; called from `vol_tracking.daily_job`; test `tests/test_research_registry.py`.
+
+- `models/trading/horizon/har.py`: `build`, `run_har_test(bars, horizon)` (HAR/EWMA vs last-20-days, conformal 80% range, auto-registers in research_registry); route `GET /trade/horizon/har-test`; test `tests/test_har.py`.

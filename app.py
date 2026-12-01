@@ -3883,6 +3883,14 @@ def horizon_online_test(horizon: int = 5, target: str = "vol"):
     return run_online_test(horizon=max(2, min(horizon, 60)), kind="direction" if target == "direction" else "vol")
 
 
+@app.get("/trade/horizon/har-test")
+def horizon_har_test(horizon: int = 5):
+    """Pre-registered vol shoot-out: HAR and EWMA vs 'same as last 20 days', with 80% honest ranges."""
+    from models.trading.horizon.features import load_bars
+    from models.trading.horizon.har import run_har_test
+    return run_har_test(load_bars(), horizon=max(2, min(horizon, 20)))
+
+
 @app.get("/trade/research/registry")
 def research_registry_report():
     """How many tests have been run, and how strict the bar for the next one must be."""
