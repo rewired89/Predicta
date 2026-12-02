@@ -1421,11 +1421,12 @@ def _after_close_tick(symbols: Optional[list[str]], min_score: int, last_done: O
     log.info(f"[RUNNER] After-close run for {today}")
     settled = check_and_close_positions(force_close=True)      # nothing is carried past this run
     check_real_position_exits(force_close=True)
-    ids = run_open_scan(symbols=symbols, min_score=min_score)
+    watch = symbols or get_active_watchlist()          # resolve once so the scan and its log agree
+    ids = run_open_scan(symbols=watch, min_score=min_score)
     try:
         from fetchers.trading_logger import log_scan_event
         log_scan_event(engine="high_value", triggered_by="scheduled",
-                       symbols_scanned=len(symbols or []), trade_ids_logged=ids,
+                       symbols_scanned=len(watch or []), trade_ids_logged=ids,
                        positions_checked=(settled or {}).get("checked", 0),
                        positions_closed=(settled or {}).get("closed", 0),
                        closed_pnl_dollars=(settled or {}).get("closed_pnl_dollars"),
