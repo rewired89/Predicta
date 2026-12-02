@@ -92,9 +92,12 @@ def report() -> dict:
     with get_db() as conn:
         _ensure(conn)
         rows = [dict(r) for r in conn.execute("SELECT symbol, mid, spread_bps FROM quote_spread_log")]
-        ideas = [dict(r) for r in conn.execute(
-            "SELECT symbol, side, engine, entry_price, target1_price FROM intraday_trades "
-            "WHERE exit_time IS NULL AND engine IN ('low_value','automaton','high_value')")]
+        try:
+            ideas = [dict(r) for r in conn.execute(
+                "SELECT symbol, side, engine, entry_price, target1_price FROM intraday_trades "
+                "WHERE exit_time IS NULL AND engine IN ('low_value','automaton','high_value')")]
+        except Exception:
+            ideas = []
     if len(rows) < 30:
         return {"status": "too few quotes", "quotes": len(rows),
                 "hint": "quotes are recorded hourly 10:00-15:30 New York time on trading days"}

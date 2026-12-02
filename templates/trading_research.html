@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Predicta — Research Status</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --bg:#0b1120; --surface:#131d30; --border:#1e2d47; --blue:#38bdf8; --text:#e2e8f0; --muted:#64748b; --green:#22c55e; --amber:#f59e0b; }
+  body { background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,sans-serif; min-height:100vh; }
+  main { max-width:680px; margin:0 auto; padding:32px 16px; }
+  a { color:var(--blue); text-decoration:none; }
+  .back { color:var(--muted); font-size:.8rem; }
+  h1 { font-size:1.6rem; margin:14px 0 6px; }
+  .sub { color:var(--muted); margin-bottom:18px; font-size:.92rem; line-height:1.5; }
+  .box { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:14px 16px; margin-top:12px; line-height:1.5; font-size:.93rem; }
+  .box h2 { font-size:.82rem; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); margin-bottom:6px; }
+  .wait { color:var(--amber); } .ok { color:var(--green); }
+  .tools a { display:inline-block; margin:6px 10px 0 0; font-size:.9rem; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="/trading">← Stock Market</a>
+  <h1>Research Status</h1>
+  <p class="sub">Is Predicta's research collecting what it needs, and is anything proven yet? Plain answers only. Most of these need weeks or months of saved data before they can say anything.</p>
+  <div id="cards"><div class="box">Loading…</div></div>
+  <div class="box tools"><h2>Slow tests (open in a new tab, may take a minute)</h2>
+    <a target="_blank" href="/trade/horizon/har-test?horizon=5">Swing forecast vs simple guess</a>
+    <a target="_blank" href="/trade/horizon/factors-test?horizon=20">Famous rules scoreboard</a>
+    <a target="_blank" href="/trade/horizon/factors-test?horizon=20&delist_loss=0.3">Same, with delisting losses</a>
+    <a target="_blank" href="/trade/horizon/factor-alpha?horizon=20">Do they beat the famous factors?</a>
+  </div>
+</main>
+<script>
+const SECTIONS = [
+  ['Tests run so far', '/trade/research/registry', d => d.plain],
+  ['Forecast history is untampered', '/trade/research/verify-chain', d => d.ok ? ('Yes. ' + d.days_checked + ' day(s) of saved forecasts check out, nothing was edited.') : ('NO. History was changed at ' + d.broken_at + '.')],
+  ['Real trading costs', '/trade/execution-costs', d => d.plain || (d.status === 'too few quotes' ? 'Not enough saved yet (' + d.quotes + ' price quotes). They are saved hourly during market hours on trading days.' : d.status)],
+  ['Stocks that left the market', '/trade/universe/report', d => d.plain || 'Nothing recorded yet. It starts after the first daily snapshot.'],
+  ['Does the swing forecast work?', '/trade/volatility/scorecard', d => d.verdict || d.plain || JSON.stringify(d).slice(0, 300)],
+];
+function box(title, text, cls){
+  const b = document.createElement('div'); b.className = 'box';
+  const h = document.createElement('h2'); h.textContent = title;
+  const p = document.createElement('div'); p.textContent = text; if (cls) p.className = cls;
+  b.append(h, p); return b;
+}
+(async () => {
+  const el = document.getElementById('cards'); el.textContent = '';
+  const res = await Promise.all(SECTIONS.map(async ([t, u, f]) => {
+    try { const r = await fetch(u); const d = await r.json(); return box(t, String(f(d)), '' ); }
+    catch (e) { return box(t, 'Could not load this yet. Is the server fully started?', 'wait'); }
+  }));
+  res.forEach(x => el.appendChild(x));
+})();
+</script>
+</body>
+</html>

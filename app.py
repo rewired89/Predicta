@@ -3786,6 +3786,11 @@ def trade_ideas_page():
     return HTMLResponse(content=(TEMPLATES_DIR / "trading_ideas.html").read_text(encoding="utf-8"))
 
 
+@app.get("/trade/research", response_class=HTMLResponse)
+def trade_research_page():
+    return HTMLResponse(content=(TEMPLATES_DIR / "trading_research.html").read_text(encoding="utf-8"))
+
+
 @app.get("/trade/forex", response_class=HTMLResponse)
 def trade_forex_page():
     return HTMLResponse(content=(TEMPLATES_DIR / "trading_forex.html").read_text(encoding="utf-8"))
