@@ -13777,3 +13777,5 @@ fetchers/health_check.py: run_health_check() -> {headline, checks[{status ok|war
 - `models/trading/horizon/har.py`: `build`, `run_har_test(bars, horizon)` (HAR/EWMA vs last-20-days, conformal 80% range, auto-registers in research_registry); route `GET /trade/horizon/har-test`; test `tests/test_har.py`.
 
 - `models/trading/shared/exec_cost.py`: `in_regular_hours`, `record_spreads`, `report`; routes `GET /trade/execution-costs`, `POST /trade/execution-costs/record`; called from `vol_tracking.daily_job`; table `quote_spread_log`; test `tests/test_exec_cost.py`.
+
+- `fetchers/french_data.py`: `parse_csv`, `refresh`, `store`, `load` (table `ff_daily`); `models/trading/horizon/factor_alpha.py`: `ols_nw`, `compound_over`, `run_alpha_test`; `factors.factor_period_spreads`; routes `POST /trade/french/refresh`, `GET /trade/horizon/factor-alpha`; test `tests/test_factor_alpha.py`.

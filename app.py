@@ -3904,6 +3904,25 @@ def execution_costs_record(force: bool = False):
     return record_spreads(force=force)
 
 
+@app.post("/trade/french/refresh")
+def french_refresh():
+    """Download Ken French's free daily factor data (5 factors + momentum) into the local database."""
+    from fetchers.french_data import refresh
+    try:
+        return refresh()
+    except Exception as e:
+        return {"status": "failed", "error": f"{type(e).__name__}: {e}"[:300]}
+
+
+@app.get("/trade/horizon/factor-alpha")
+def horizon_factor_alpha(horizon: int = 20):
+    """Do the famous rules keep any alpha after removing market/size/value/profitability/investment/momentum exposure?"""
+    from models.trading.horizon.features import load_bars
+    from models.trading.horizon.factor_alpha import run_alpha_test
+    from fetchers.french_data import load
+    return run_alpha_test(load_bars(), load(), horizon=max(10, min(horizon, 60)))
+
+
 @app.get("/trade/research/registry")
 def research_registry_report():
     """How many tests have been run, and how strict the bar for the next one must be."""

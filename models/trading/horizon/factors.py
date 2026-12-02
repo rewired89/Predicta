@@ -104,3 +104,32 @@ def run_factor_test(bars: pd.DataFrame, horizon: int = 20, quantile: float = 0.2
             "factors": out, "plain": plain,
             "caveat": "Survivorship bias and a short, one-regime history. These rules are old and crowded; "
                       "published edges shrink after publication."}
+
+
+def factor_period_spreads(bars: pd.DataFrame, horizon: int = 20, quantile: float = 0.2):
+    """Gross (before-cost) long-short spread per non-overlapping period for each rule.
+    Returns {rule: {"start": [rank dates], "end": [last date of the hold], "spread": np.array}} or None."""
+    close = bars.pivot_table(index="bar_date", columns="symbol", values="close").sort_index()
+    close = close.drop(columns=["SPY"], errors="ignore")
+    close = close.loc[:, close.notna().sum() > 300]
+    if close.shape[1] < 20:
+        return None
+    scores = factor_scores(close)
+    fwd = close.shift(-horizon) / close - 1
+    dates = list(close.index)
+    picks = list(range(260, len(dates) - horizon, horizon))
+    out = {}
+    for name in FACTORS:
+        st, en, sp = [], [], []
+        for i in picks:
+            s_, r_ = scores[name].iloc[i], fwd.iloc[i]
+            ok = s_.notna() & r_.notna() & (close.iloc[i] >= MIN_PRICE)
+            if ok.sum() < 20:
+                continue
+            s_, r_ = s_[ok], r_[ok]
+            k = max(1, int(len(s_) * quantile))
+            order = s_.sort_values()
+            st.append(dates[i]); en.append(dates[i + horizon])
+            sp.append(r_[order.index[-k:]].mean() - r_[order.index[:k]].mean())
+        out[name] = {"start": st, "end": en, "spread": np.array(sp)}
+    return out
