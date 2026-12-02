@@ -389,6 +389,11 @@ def daily_job(force: bool = False) -> dict:
         res["spreads"] = record_spreads()
     except Exception as e:
         res["spreads"] = {"error": type(e).__name__}
+    try:   # point-in-time listed-universe snapshot (once a day, idempotent)
+        from models.trading.shared.pit_universe import snapshot
+        res["universe_snapshot"] = snapshot()
+    except Exception as e:
+        res["universe_snapshot"] = {"error": type(e).__name__}
     try:   # forward proof: hash today's forecasts into a tamper-evident chain
         from models.trading.shared.research_registry import freeze_forecasts
         res["freeze"] = freeze_forecasts()

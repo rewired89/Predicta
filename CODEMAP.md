@@ -13779,3 +13779,5 @@ fetchers/health_check.py: run_health_check() -> {headline, checks[{status ok|war
 - `models/trading/shared/exec_cost.py`: `in_regular_hours`, `record_spreads`, `report`; routes `GET /trade/execution-costs`, `POST /trade/execution-costs/record`; called from `vol_tracking.daily_job`; table `quote_spread_log`; test `tests/test_exec_cost.py`.
 
 - `fetchers/french_data.py`: `parse_csv`, `refresh`, `store`, `load` (table `ff_daily`); `models/trading/horizon/factor_alpha.py`: `ols_nw`, `compound_over`, `run_alpha_test`; `factors.factor_period_spreads`; routes `POST /trade/french/refresh`, `GET /trade/horizon/factor-alpha`; test `tests/test_factor_alpha.py`.
+
+- `models/trading/shared/pit_universe.py`: `snapshot`, `report` (tables `universe_members`, `universe_events`, `universe_snapshot_log`); routes `POST /trade/universe/snapshot`, `GET /trade/universe/report`; called from `vol_tracking.daily_job`; test `tests/test_pit_universe.py`.

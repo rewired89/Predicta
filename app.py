@@ -3923,6 +3923,19 @@ def horizon_factor_alpha(horizon: int = 20):
     return run_alpha_test(load_bars(), load(), horizon=max(10, min(horizon, 60)))
 
 
+@app.post("/trade/universe/snapshot")
+def universe_snapshot():
+    """Record today's listed US stocks (who appeared, who left/delisted). Runs daily by itself."""
+    from models.trading.shared.pit_universe import snapshot
+    return snapshot()
+
+
+@app.get("/trade/universe/report")
+def universe_report():
+    from models.trading.shared.pit_universe import report
+    return report()
+
+
 @app.get("/trade/research/registry")
 def research_registry_report():
     """How many tests have been run, and how strict the bar for the next one must be."""
