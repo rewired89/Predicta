@@ -13785,3 +13785,5 @@ fetchers/health_check.py: run_health_check() -> {headline, checks[{status ok|war
 - `models/trading/horizon/delist_adjust.py`: `inactive_symbols`, `apply_delisting_losses(bars, loss)`; used by `/trade/horizon/factors-test` and `/trade/horizon/factor-alpha` via `delist_loss`; test `tests/test_delist_adjust.py`.
 
 - `templates/trading_research.html` + route `GET /trade/research` (app.py `trade_research_page`): plain-words research status page reading registry/verify-chain/execution-costs/universe/scorecard endpoints; hub card in `templates/trading_hub.html`.
+
+- `exec_cost.record_slippage` / `slippage_report` (table `fill_slippage`), called from `position_guard.reconcile_entry_fills`; tests `tests/test_fill_reconcile.py`.

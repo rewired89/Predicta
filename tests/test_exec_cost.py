@@ -32,3 +32,15 @@ assert abs(b["under $2"]["median_round_trip_bps"] - 400) < 1, b
 assert b["under $2"]["verdict"] == "assumption too LOW" and b["over $20"]["verdict"] == "assumption OK"
 assert "under $2" in rep["plain"]
 print("exec cost tests OK")
+
+# real-fill slippage: long filled 0.5% above signal costs +50 bps; short filled below signal costs a positive amount too
+assert ec.record_slippage(1, "low_value", "AAA", "long", 10, 10.00, 10.05)
+assert not ec.record_slippage(1, "low_value", "AAA", "long", 10, 10.00, 10.05)      # one row per trade
+assert ec.record_slippage(2, "low_value", "BBB", "short", 10, 10.00, 9.95)           # sold lower = cost
+for i in range(3, 8): ec.record_slippage(i, "automaton", f"S{i}", "long", 1, 10.0, 10.0)
+sl = ec.slippage_report()
+assert sl["status"] == "ok" and sl["fills"] == 7
+with get_db() as c:
+    got = {r["trade_id"]: r["cost_bps"] for r in c.execute("SELECT trade_id, cost_bps FROM fill_slippage")}
+assert abs(got[1] - 50) < 1e-6 and abs(got[2] - 50) < 1e-6
+print("slippage tests OK")

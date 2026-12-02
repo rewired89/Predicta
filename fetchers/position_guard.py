@@ -108,7 +108,7 @@ def reconcile_entry_fills(engine: str) -> int:
     """
     with get_db() as conn:
         rows = conn.execute(
-            "SELECT id, symbol, entry_price, qty, alpaca_order_id FROM intraday_trades "
+            "SELECT id, symbol, side, entry_price, qty, alpaca_order_id FROM intraday_trades "
             "WHERE engine = ? AND is_hypothetical = 0 AND exit_time IS NULL AND alpaca_order_id IS NOT NULL",
             (engine,),
         ).fetchall()
@@ -125,6 +125,12 @@ def reconcile_entry_fills(engine: str) -> int:
         if px <= 0:
             continue
         if abs(px - (r["entry_price"] or 0)) > 0.005 or (fq > 0 and abs(fq - (r["qty"] or 0)) > 1e-6):
+            try:   # remember the signal price before it is overwritten (measurement only)
+                from models.trading.shared.exec_cost import record_slippage
+                record_slippage(r["id"], engine, r["symbol"], r["side"] if "side" in r.keys() else "buy",
+                                fq, r["entry_price"], px)
+            except Exception:
+                pass
             with get_db() as conn:
                 conn.execute("UPDATE intraday_trades SET entry_price = ?, qty = ? WHERE id = ?",
                              (px, fq if fq > 0 else r["qty"], r["id"]))

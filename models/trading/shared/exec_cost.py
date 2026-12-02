@@ -24,8 +24,48 @@ _DDL = """CREATE TABLE IF NOT EXISTS quote_spread_log (
     mid REAL NOT NULL, spread_bps REAL NOT NULL, quote_ts TEXT)"""
 
 
+_DDL_SLIP = """CREATE TABLE IF NOT EXISTS fill_slippage (
+    id INTEGER PRIMARY KEY, trade_id INTEGER UNIQUE, engine TEXT, symbol TEXT NOT NULL, side TEXT, qty REAL,
+    signal_price REAL NOT NULL, fill_price REAL NOT NULL, cost_bps REAL NOT NULL, recorded_at TEXT NOT NULL)"""
+
+
 def _ensure(conn):
     conn.execute(_DDL)
+    conn.execute(_DDL_SLIP)
+
+
+def record_slippage(trade_id, engine, symbol, side, qty, signal_price, fill_price) -> bool:
+    """Gap between the price shown when the idea was made and the real fill. Positive = cost to us.
+    Called once per trade (UNIQUE trade_id) from the fill reconciler; never raises."""
+    try:
+        if not signal_price or not fill_price or signal_price <= 0:
+            return False
+        sgn = -1.0 if str(side).lower() in ("short", "sell", "sell_short") else 1.0
+        bps = sgn * (fill_price - signal_price) / signal_price * 1e4
+        with get_db() as conn:
+            _ensure(conn)
+            cur = conn.execute("INSERT OR IGNORE INTO fill_slippage (trade_id,engine,symbol,side,qty,signal_price,fill_price,cost_bps,recorded_at) "
+                               "VALUES (?,?,?,?,?,?,?,?,?)",
+                               (trade_id, engine, symbol, side, qty, signal_price, fill_price, bps, datetime.now(timezone.utc).isoformat()))
+            return cur.rowcount > 0
+    except Exception as e:
+        log.warning(f"[SLIP] not recorded: {e}")
+        return False
+
+
+def slippage_report() -> dict:
+    with get_db() as conn:
+        _ensure(conn)
+        rows = [dict(r) for r in conn.execute("SELECT engine, cost_bps FROM fill_slippage")]
+    if len(rows) < 5:
+        return {"status": "too few real fills", "fills": len(rows)}
+    v = np.array([r["cost_bps"] for r in rows])
+    by = {}
+    for r in rows:
+        by.setdefault(r["engine"], []).append(r["cost_bps"])
+    return {"status": "ok", "fills": len(v), "average_cost_bps": round(float(v.mean()), 1), "median_cost_bps": round(float(np.median(v)), 1),
+            "by_engine": {k: {"fills": len(x), "average_cost_bps": round(float(np.mean(x)), 1)} for k, x in by.items()},
+            "caveat": "Includes the age of the signal price (a price from the close can be many hours old at the next fill), not only the trading cost."}
 
 
 def in_regular_hours(now_utc=None) -> bool:
@@ -130,5 +170,5 @@ def report() -> dict:
                   + ", ".join(b["price"] for b in too_low) + ". Earlier results are too optimistic for those stocks.")
         if too_low else "Measured spreads are within the 10 bps per side the backtests assume.",
         "caveat": "Free IEX-only quotes are often wider than the true national best bid/offer, so these are an upper bound.",
-        "not_measured": "Real fill slippage (fill price vs signal price) is not measured yet; it needs engine fills that store the signal price.",
+        "real_fills": slippage_report(),
     }
