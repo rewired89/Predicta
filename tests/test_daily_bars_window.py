@@ -19,7 +19,12 @@ alpaca._get = fake_get
 latest = bars[-1]["t"][:10]
 got5 = alpaca.get_daily_bars("SPY", days=5)
 got30 = alpaca.get_daily_bars("SPY", days=30)
-print("days=5 newest:", got5[-1]["t"][:10], "| days=30 newest:", got30[-1]["t"][:10], "| true newest:", latest)
+print("days=5 newest (fixed):", got5[-1]["t"][:10], "| days=30 newest:", got30[-1]["t"][:10], "| true newest:", latest)
 assert got30[-1]["t"][:10] == latest          # the value the High Value after-close guard now uses
-assert got5[-1]["t"][:10] != latest           # documents the bug: tiny `days` returns stale bars
+assert got5[-1]["t"][:10] == latest           # fixed: small `days` now returns the NEWEST bars too
+assert len(got5) == 5 and len(got30) <= 30
+for n in (5, 10, 20, 25, 60):                  # every size the engines use: newest bar present, at most n bars
+    g = alpaca.get_daily_bars("SPY", days=n)
+    assert g[-1]["t"][:10] == latest and len(g) <= n and len(g) >= min(n, 14), n   # window length caps large n
+assert alpaca.get_daily_bars("SPY", days=400)[-1]["t"][:10] == latest   # window shorter than `days`: returns all, newest included
 print("daily bars window test OK")

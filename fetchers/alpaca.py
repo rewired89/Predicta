@@ -143,10 +143,14 @@ def get_daily_bars(symbol: str, days: int = 60) -> list[dict]:
     """Fetch daily OHLCV bars for swing/context analysis."""
     start = (datetime.now(timezone.utc) - timedelta(days=days + 10)).strftime("%Y-%m-%d")
     url = f"{DATA_BASE_URL}/v2/stocks/{symbol}/bars"
+    # sort=asc + limit returns the OLDEST bars in the window. The window is days+10 calendar
+    # days, which holds more than `days` trading days for small `days`, so a limit of `days`
+    # silently dropped the NEWEST bars (found 2026-12-01). Ask for the whole window and keep
+    # the newest `days`; calendar days >= trading days so days+10 can never truncate.
     params = {
         "timeframe": "1Day",
         "start": start,
-        "limit": days,
+        "limit": days + 10,
         "feed": "iex",
         "sort": "asc",
     }
@@ -155,7 +159,8 @@ def get_daily_bars(symbol: str, days: int = 60) -> list[dict]:
         return []
     # See get_bars() above — Alpaca can return {"bars": null} explicitly,
     # which .get(key, default) does NOT catch (only a missing key does).
-    return data.get("bars") or []
+    bars = data.get("bars") or []
+    return bars[-days:] if days > 0 else bars
 
 
 def get_snapshot(symbol: str) -> dict:
