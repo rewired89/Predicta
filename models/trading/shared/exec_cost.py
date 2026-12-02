@@ -29,13 +29,23 @@ _DDL_SLIP = """CREATE TABLE IF NOT EXISTS fill_slippage (
     signal_price REAL NOT NULL, fill_price REAL NOT NULL, cost_bps REAL NOT NULL, recorded_at TEXT NOT NULL)"""
 
 
+_SLIP_EXTRA = ("decision_time TEXT", "submitted_at TEXT", "filled_at TEXT", "source TEXT")
+
+
 def _ensure(conn):
     conn.execute(_DDL)
     conn.execute(_DDL_SLIP)
+    have = {r["name"] for r in conn.execute("PRAGMA table_info(fill_slippage)")}
+    for col in _SLIP_EXTRA:
+        if col.split()[0] not in have:
+            conn.execute(f"ALTER TABLE fill_slippage ADD COLUMN {col}")
 
 
-def record_slippage(trade_id, engine, symbol, side, qty, signal_price, fill_price) -> bool:
-    """Gap between the price shown when the idea was made and the real fill. Positive = cost to us.
+def record_slippage(trade_id, engine, symbol, side, qty, signal_price, fill_price,
+                    decision_time=None, submitted_at=None, filled_at=None, source="open_reconcile") -> bool:
+    """Gap between the price shown when the idea was made (decision price) and the real fill. Positive = cost to us.
+    Kept separately: decision price + time, order submission time, fill price + time. (The quote at the moment of
+    submission is NOT captured: that needs a snapshot inside the order call, not done.)
     Called once per trade (UNIQUE trade_id) from the fill reconciler; never raises."""
     try:
         if not signal_price or not fill_price or signal_price <= 0:
@@ -44,13 +54,44 @@ def record_slippage(trade_id, engine, symbol, side, qty, signal_price, fill_pric
         bps = sgn * (fill_price - signal_price) / signal_price * 1e4
         with get_db() as conn:
             _ensure(conn)
-            cur = conn.execute("INSERT OR IGNORE INTO fill_slippage (trade_id,engine,symbol,side,qty,signal_price,fill_price,cost_bps,recorded_at) "
-                               "VALUES (?,?,?,?,?,?,?,?,?)",
-                               (trade_id, engine, symbol, side, qty, signal_price, fill_price, bps, datetime.now(timezone.utc).isoformat()))
+            cur = conn.execute("INSERT OR IGNORE INTO fill_slippage (trade_id,engine,symbol,side,qty,signal_price,fill_price,cost_bps,recorded_at,"
+                               "decision_time,submitted_at,filled_at,source) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                               (trade_id, engine, symbol, side, qty, signal_price, fill_price, bps, datetime.now(timezone.utc).isoformat(),
+                                decision_time, submitted_at, filled_at, source))
             return cur.rowcount > 0
     except Exception as e:
         log.warning(f"[SLIP] not recorded: {e}")
         return False
+
+
+def record_slippage_for_closed(engine: str, get_order) -> dict:
+    """Entry fills for real trades that closed (or were never reconciled while open). Without this the measurement only
+    sees trades still open at an exit check, which is a biased sample. Recoverable only while the stored entry price is
+    still the decision price (it differs from the real fill); once overwritten the decision price is gone."""
+    done = skipped = 0
+    with get_db() as conn:
+        _ensure(conn)
+        rows = [dict(r) for r in conn.execute(
+            "SELECT t.id, t.symbol, t.side, t.entry_price, t.qty, t.entry_time, t.alpaca_order_id FROM intraday_trades t "
+            "WHERE t.engine=? AND t.is_hypothetical=0 AND t.alpaca_order_id IS NOT NULL "
+            "AND t.id NOT IN (SELECT trade_id FROM fill_slippage WHERE trade_id IS NOT NULL)", (engine,))]
+    for r in rows:
+        try:
+            o = get_order(r["alpaca_order_id"])
+            if not isinstance(o, dict) or o.get("status") != "filled":
+                continue
+            px = float(o.get("filled_avg_price") or 0)
+            if px <= 0:
+                continue
+            if abs(px - (r["entry_price"] or 0)) <= 0.005:
+                skipped += 1          # entry already equals the fill: decision price no longer recoverable
+                continue
+            if record_slippage(r["id"], engine, r["symbol"], r["side"], float(o.get("filled_qty") or r["qty"] or 0),
+                               r["entry_price"], px, r["entry_time"], o.get("submitted_at"), o.get("filled_at"), "closed_or_late"):
+                done += 1
+        except Exception as e:
+            log.warning(f"[SLIP] closed-trade pass failed for {r['id']}: {e}")
+    return {"recorded": done, "unrecoverable": skipped}
 
 
 def slippage_report() -> dict:

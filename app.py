@@ -3968,12 +3968,26 @@ def research_verify():
 
 
 @app.get("/trade/horizon/factors-test")
-def horizon_factors_test(horizon: int = 20, delist_loss: float = 0.0):
-    """Scoreboard of famous published rules on our recorded bars. delist_loss=0.3 adds a 30% terminal loss for stocks that went inactive."""
+def horizon_factors_test(horizon: int = 20, delist_loss: float = 0.0, compare_delist: bool = False):
+    """Scoreboard of famous published rules on our recorded bars. delist_loss=0.3 adds a 30% terminal loss for stocks that went inactive.
+    compare_delist=true runs 0% and 30% side by side (the 30% case is a stress test, not a correction)."""
     from models.trading.horizon.features import load_bars
     from models.trading.horizon.factors import run_factor_test
     from models.trading.horizon.delist_adjust import apply_delisting_losses
-    return run_factor_test(apply_delisting_losses(load_bars(), max(0.0, min(delist_loss, 0.9))), horizon=max(5, min(horizon, 60)))
+    h = max(5, min(horizon, 60))
+    bars = load_bars()
+    if compare_delist:
+        a = run_factor_test(bars, horizon=h)
+        b = run_factor_test(apply_delisting_losses(bars, 0.30), horizon=h)
+        gap = {}
+        if a.get("status") == "ok" and b.get("status") == "ok":
+            for k, v in a["factors"].items():
+                w = b["factors"].get(k, {})
+                if "avg_spread_pct" in v and "avg_spread_pct" in w:
+                    gap[k] = round(w["avg_spread_pct"] - v["avg_spread_pct"], 2)
+        return {"no_adjustment": a, "stress_30pct_delisting_loss": b, "avg_spread_change_pct_points": gap,
+                "note": "The 30% case is a sensitivity test. Alpaca does not say why a stock went inactive, so acquisitions and failures are mixed."}
+    return run_factor_test(apply_delisting_losses(bars, max(0.0, min(delist_loss, 0.9))), horizon=h)
 
 
 @app.get("/trade/horizon/levels-test")

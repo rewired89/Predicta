@@ -108,7 +108,7 @@ def reconcile_entry_fills(engine: str) -> int:
     """
     with get_db() as conn:
         rows = conn.execute(
-            "SELECT id, symbol, side, entry_price, qty, alpaca_order_id FROM intraday_trades "
+            "SELECT id, symbol, side, entry_price, qty, entry_time, alpaca_order_id FROM intraday_trades "
             "WHERE engine = ? AND is_hypothetical = 0 AND exit_time IS NULL AND alpaca_order_id IS NOT NULL",
             (engine,),
         ).fetchall()
@@ -128,7 +128,7 @@ def reconcile_entry_fills(engine: str) -> int:
             try:   # remember the signal price before it is overwritten (measurement only)
                 from models.trading.shared.exec_cost import record_slippage
                 record_slippage(r["id"], engine, r["symbol"], r["side"] if "side" in r.keys() else "buy",
-                                fq, r["entry_price"], px)
+                                fq, r["entry_price"], px, r["entry_time"], o.get("submitted_at"), o.get("filled_at"), "open_reconcile")
             except Exception:
                 pass
             with get_db() as conn:
@@ -136,4 +136,9 @@ def reconcile_entry_fills(engine: str) -> int:
                              (px, fq if fq > 0 else r["qty"], r["id"]))
             log.info(f"[GUARD] {r['symbol']} tid={r['id']} entry reconciled to real fill {px} x {fq}")
             fixed += 1
+    try:   # also measure real trades that already closed (otherwise only still-open trades are sampled)
+        from models.trading.shared.exec_cost import record_slippage_for_closed
+        record_slippage_for_closed(engine, _alp.get_order)
+    except Exception:
+        pass
     return fixed

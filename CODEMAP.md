@@ -13791,3 +13791,5 @@ fetchers/health_check.py: run_health_check() -> {headline, checks[{status ok|war
 - `high_value_runner._after_close_tick`: SPY holiday guard now uses `get_daily_bars('SPY', days=30)` (see CLAUDE.md note on `get_daily_bars` oldest-N window); test `tests/test_daily_bars_window.py`.
 
 - `fetchers/alpaca.py: get_daily_bars` now `limit=days+10`, returns `bars[-days:]` (newest N); all callers (Low Value, Automaton, High Value, health check, market_data) get newest-bar-inclusive series.
+
+- `models/trading/horizon/multitest.py`: `reality_check`, `deflated_sharpe` (used by `factors.run_factor_test`); `factors.EXEC_LAG`; `exec_cost.record_slippage_for_closed`; `/trade/horizon/factors-test?compare_delist=true`; tests `tests/test_multitest.py`, extended `tests/test_fill_reconcile.py`, `tests/test_daily_bars_window.py`.

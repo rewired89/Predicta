@@ -28,3 +28,21 @@ for n in (5, 10, 20, 25, 60):                  # every size the engines use: new
     assert g[-1]["t"][:10] == latest and len(g) <= n and len(g) >= min(n, 14), n   # window length caps large n
 assert alpaca.get_daily_bars("SPY", days=400)[-1]["t"][:10] == latest   # window shorter than `days`: returns all, newest included
 print("daily bars window test OK")
+
+# ordering, thin history, holiday gaps, empty answers (Kimi review)
+g = alpaca.get_daily_bars("SPY", days=25)
+ts = [b["t"] for b in g]
+assert ts == sorted(ts) and len(set(ts)) == len(ts)                      # ascending, no duplicates
+full = list(bars)
+bars[:] = full[-3:]                                                       # brand-new symbol: only 3 bars exist
+assert len(alpaca.get_daily_bars("NEW", days=25)) == 3
+bars[:] = [b for i, b in enumerate(full) if i not in (len(full) - 3, len(full) - 8)]   # two missing weekdays (holidays)
+g = alpaca.get_daily_bars("SPY", days=20)
+assert g[-1]["t"][:10] == latest and len(g) == 20
+bars[:] = []
+assert alpaca.get_daily_bars("NONE", days=25) == []                       # no data: empty list, never an error
+alpaca._get = lambda url, params=None: {"bars": None}                     # Alpaca's explicit null
+assert alpaca.get_daily_bars("NULL", days=25) == []
+alpaca._get = lambda url, params=None: {"error": "boom"}
+assert alpaca.get_daily_bars("ERR", days=25) == []
+print("daily bars edge cases OK")
