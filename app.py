@@ -3915,12 +3915,13 @@ def french_refresh():
 
 
 @app.get("/trade/horizon/factor-alpha")
-def horizon_factor_alpha(horizon: int = 20):
+def horizon_factor_alpha(horizon: int = 20, delist_loss: float = 0.0):
     """Do the famous rules keep any alpha after removing market/size/value/profitability/investment/momentum exposure?"""
     from models.trading.horizon.features import load_bars
     from models.trading.horizon.factor_alpha import run_alpha_test
     from fetchers.french_data import load
-    return run_alpha_test(load_bars(), load(), horizon=max(10, min(horizon, 60)))
+    from models.trading.horizon.delist_adjust import apply_delisting_losses
+    return run_alpha_test(apply_delisting_losses(load_bars(), max(0.0, min(delist_loss, 0.9))), load(), horizon=max(10, min(horizon, 60)))
 
 
 @app.post("/trade/universe/snapshot")
@@ -3962,11 +3963,12 @@ def research_verify():
 
 
 @app.get("/trade/horizon/factors-test")
-def horizon_factors_test(horizon: int = 20):
-    """Scoreboard of famous published rules (momentum, reversal, low-vol, 52-week high) on our recorded bars."""
+def horizon_factors_test(horizon: int = 20, delist_loss: float = 0.0):
+    """Scoreboard of famous published rules on our recorded bars. delist_loss=0.3 adds a 30% terminal loss for stocks that went inactive."""
     from models.trading.horizon.features import load_bars
     from models.trading.horizon.factors import run_factor_test
-    return run_factor_test(load_bars(), horizon=max(5, min(horizon, 60)))
+    from models.trading.horizon.delist_adjust import apply_delisting_losses
+    return run_factor_test(apply_delisting_losses(load_bars(), max(0.0, min(delist_loss, 0.9))), horizon=max(5, min(horizon, 60)))
 
 
 @app.get("/trade/horizon/levels-test")
