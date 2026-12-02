@@ -1,0 +1,25 @@
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from datetime import datetime, timedelta, timezone
+from fetchers import alpaca
+
+# Fake Alpaca: weekday bars for the last 90 days, returned like the real API with sort=asc + limit: the OLDEST `limit` from `start`.
+today = datetime.now(timezone.utc).date()
+bars = []
+d = today - timedelta(days=90)
+while d <= today:
+    if d.weekday() < 5:
+        bars.append({"t": f"{d.isoformat()}T05:00:00Z", "c": 100.0})
+    d += timedelta(days=1)
+def fake_get(url, params=None):
+    out = [b for b in bars if b["t"][:10] >= params["start"]]
+    return {"bars": out[: params["limit"]]}
+alpaca._get = fake_get
+
+latest = bars[-1]["t"][:10]
+got5 = alpaca.get_daily_bars("SPY", days=5)
+got30 = alpaca.get_daily_bars("SPY", days=30)
+print("days=5 newest:", got5[-1]["t"][:10], "| days=30 newest:", got30[-1]["t"][:10], "| true newest:", latest)
+assert got30[-1]["t"][:10] == latest          # the value the High Value after-close guard now uses
+assert got5[-1]["t"][:10] != latest           # documents the bug: tiny `days` returns stale bars
+print("daily bars window test OK")

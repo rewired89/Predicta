@@ -13787,3 +13787,5 @@ fetchers/health_check.py: run_health_check() -> {headline, checks[{status ok|war
 - `templates/trading_research.html` + route `GET /trade/research` (app.py `trade_research_page`): plain-words research status page reading registry/verify-chain/execution-costs/universe/scorecard endpoints; hub card in `templates/trading_hub.html`.
 
 - `exec_cost.record_slippage` / `slippage_report` (table `fill_slippage`), called from `position_guard.reconcile_entry_fills`; tests `tests/test_fill_reconcile.py`.
+
+- `high_value_runner._after_close_tick`: SPY holiday guard now uses `get_daily_bars('SPY', days=30)` (see CLAUDE.md note on `get_daily_bars` oldest-N window); test `tests/test_daily_bars_window.py`.

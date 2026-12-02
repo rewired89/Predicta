@@ -1409,7 +1409,10 @@ def _after_close_tick(symbols: Optional[list[str]], min_score: int, last_done: O
     # Holiday / no-data guard: today's daily bar must exist for SPY. The bar can lag a
     # little after the close, so retry until 16:40 ET, then assume it was a holiday.
     try:
-        spy = get_daily_bars("SPY", days=5)
+        # days=30 on purpose: get_daily_bars asks Alpaca for the OLDEST `days` bars in a
+        # (days+10)-calendar-day window, so a small value (5) returned bars from ~2 weeks
+        # ago and this guard never saw today's bar, skipping every after-close run.
+        spy = get_daily_bars("SPY", days=30)
         has_today = bool(spy) and str(spy[-1].get("t", ""))[:10] == today
     except Exception:
         has_today = False
