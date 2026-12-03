@@ -139,8 +139,30 @@ def get_bars(symbol: str, timeframe: str = "5Min", limit: int = 78) -> list[dict
     ]
 
 
-def get_daily_bars(symbol: str, days: int = 60) -> list[dict]:
-    """Fetch daily OHLCV bars for swing/context analysis."""
+def _et_now() -> datetime:
+    """Current time in New York (patched in tests)."""
+    try:
+        from zoneinfo import ZoneInfo
+        return datetime.now(ZoneInfo("America/New_York"))
+    except Exception:
+        return datetime.now(timezone.utc) - timedelta(hours=5)
+
+
+def _drop_partial_today(bars: list[dict]) -> list[dict]:
+    """A daily bar dated today (New York date) is still forming until the 16:00 ET close, so an
+    indicator computed from it mixes a half-finished day with finished ones. Drop it before the close."""
+    if not bars:
+        return bars
+    now = _et_now()
+    if str(bars[-1].get("t", ""))[:10] == now.strftime("%Y-%m-%d") and now.hour < 16:
+        return bars[:-1]
+    return bars
+
+
+def get_daily_bars(symbol: str, days: int = 60, completed_only: bool = True) -> list[dict]:
+    """Fetch daily OHLCV bars for swing/context analysis. Newest `days` bars, ascending.
+    completed_only (default True, user decision 2026-12-03): leave out today's bar while the market is
+    still open, so engines and dashboards only ever see finished days. After 16:00 ET today's bar is kept."""
     start = (datetime.now(timezone.utc) - timedelta(days=days + 10)).strftime("%Y-%m-%d")
     url = f"{DATA_BASE_URL}/v2/stocks/{symbol}/bars"
     # sort=asc + limit returns the OLDEST bars in the window. The window is days+10 calendar
@@ -160,6 +182,8 @@ def get_daily_bars(symbol: str, days: int = 60) -> list[dict]:
     # See get_bars() above — Alpaca can return {"bars": null} explicitly,
     # which .get(key, default) does NOT catch (only a missing key does).
     bars = data.get("bars") or []
+    if completed_only:
+        bars = _drop_partial_today(bars)
     return bars[-days:] if days > 0 else bars
 
 

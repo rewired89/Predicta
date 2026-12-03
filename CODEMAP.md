@@ -13793,3 +13793,5 @@ fetchers/health_check.py: run_health_check() -> {headline, checks[{status ok|war
 - `fetchers/alpaca.py: get_daily_bars` now `limit=days+10`, returns `bars[-days:]` (newest N); all callers (Low Value, Automaton, High Value, health check, market_data) get newest-bar-inclusive series.
 
 - `models/trading/horizon/multitest.py`: `reality_check`, `deflated_sharpe` (used by `factors.run_factor_test`); `factors.EXEC_LAG`; `exec_cost.record_slippage_for_closed`; `/trade/horizon/factors-test?compare_delist=true`; tests `tests/test_multitest.py`, extended `tests/test_fill_reconcile.py`, `tests/test_daily_bars_window.py`.
+
+- `fetchers/alpaca.py`: `_et_now`, `_drop_partial_today`; `get_daily_bars(..., completed_only=True)` drops today's still-forming bar before 16:00 ET.

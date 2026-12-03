@@ -46,3 +46,35 @@ assert alpaca.get_daily_bars("NULL", days=25) == []
 alpaca._get = lambda url, params=None: {"error": "boom"}
 assert alpaca.get_daily_bars("ERR", days=25) == []
 print("daily bars edge cases OK")
+
+# completed_only: today's bar is dropped before the 16:00 ET close, kept after; premarket/other days unaffected
+from datetime import datetime as _dt
+from zoneinfo import ZoneInfo
+et = ZoneInfo("America/New_York")
+bars[:] = []
+d = today - timedelta(days=40)
+while d <= today:
+    if d.weekday() < 5:
+        bars.append({"t": f"{d.isoformat()}T05:00:00Z", "c": 100.0})
+    d += timedelta(days=1)
+alpaca._get = fake_get
+newest = bars[-1]["t"][:10]
+today_in_bars = newest == today.isoformat()
+def at(h, m=0, day=None):
+    day = day or (_dt.fromisoformat(newest).date())
+    return _dt(day.year, day.month, day.day, h, m, tzinfo=et)
+alpaca._et_now = lambda: at(11)
+g = alpaca.get_daily_bars("SPY", days=10)
+assert g[-1]["t"][:10] < newest and len(g) == 10                          # 11:00 ET: today's partial bar left out, still 10 bars
+assert alpaca.get_daily_bars("SPY", days=10, completed_only=False)[-1]["t"][:10] == newest
+alpaca._et_now = lambda: at(16, 5)
+assert alpaca.get_daily_bars("SPY", days=10)[-1]["t"][:10] == newest      # after the close: kept (High Value after-close guard needs it)
+alpaca._et_now = lambda: at(8, 3)
+full_bars = list(bars)
+bars[:] = full_bars[:-1]                                                  # premarket: today has no bar yet
+assert alpaca.get_daily_bars("SPY", days=10)[-1]["t"][:10] == full_bars[-2]["t"][:10]   # 8:03 AM scans: nothing dropped, last finished day kept
+bars[:] = full_bars
+nxt = _dt.fromisoformat(newest).date() + timedelta(days=1)
+alpaca._et_now = lambda: at(11, 0, nxt)
+assert alpaca.get_daily_bars("SPY", days=10)[-1]["t"][:10] == newest      # newest bar is yesterday's: untouched
+print("completed_only tests OK")
