@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Predicta — Crypto: Learn First</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --bg:#0b1120; --surface:#131d30; --border:#1e2d47; --blue:#38bdf8; --text:#e2e8f0; --muted:#64748b; --amber:#f59e0b; --red:#ef4444; --green:#22c55e; }
+  body { background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,sans-serif; min-height:100vh; line-height:1.55; }
+  main { max-width:720px; margin:0 auto; padding:32px 16px 64px; }
+  a { color:var(--blue); text-decoration:none; } .back { color:var(--muted); font-size:.8rem; }
+  h1 { font-size:1.6rem; margin:14px 0 6px; } h2 { font-size:1.15rem; margin:26px 0 8px; }
+  .sub { color:var(--muted); font-size:.92rem; margin-bottom:14px; }
+  .box { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:14px 16px; margin-top:12px; font-size:.95rem; }
+  .warn { border-color:#7c2d12; color:#fed7aa; }
+  ul { margin:6px 0 0 20px; } li { margin:4px 0; }
+  .tag { display:inline-block; font-size:.72rem; font-weight:700; padding:2px 9px; border-radius:99px; margin-right:6px; background:#1e3a5f; color:#bae6fd; }
+  .you { border-color:#14532d; }
+  label { display:flex; gap:8px; margin:6px 0; align-items:flex-start; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="/trade/crypto">← Crypto</a>
+  <h1>Learn first: how crypto money is really lost</h1>
+  <p class="sub">Read this before any money goes in. It is education, not financial, tax or legal advice. A CPA (taxes) and a fee-only fiduciary advisor (the plan) are the outside checks Predicta cannot replace.</p>
+  <div class="box warn">Most people lose crypto money to <b>who held it</b>, <b>scams</b> and <b>selling in panic</b>, not to picking the wrong coin. Your outline said the same: custody and counterparty risk come before price.</div>
+
+  <h2>Three failures, in plain words</h2>
+  <div class="box"><span class="tag">FTX, 2022</span><b>The exchange used customer money.</b>
+    <ul>
+      <li>A news report on Nov 2, 2022 showed its sister trading firm (Alameda) held a lot of FTX's own token (FTT). Customers rushed to withdraw, and the money was not there.</li>
+      <li>FTX filed for bankruptcy on Nov 11, 2022. Its founder was later convicted of fraud and conspiracy and sentenced to prison.</li>
+      <li><b>Lesson:</b> Bitcoin and Ethereum kept working. The risk was the company holding the coins. Coins you leave on an exchange are a promise from that company.</li>
+    </ul></div>
+  <div class="box"><span class="tag">Terra / Luna, 2022</span><b>A "stable" coin that wasn't.</b>
+    <ul>
+      <li>UST was an "algorithmic" stablecoin: it was meant to stay at $1 using a sister coin (LUNA), not real dollars in a bank.</li>
+      <li>In May 2022 it lost its $1 peg, a spiral followed, and both coins fell close to zero. Roughly $40 billion of value was wiped out in days.</li>
+      <li><b>Lesson:</b> a high advertised yield, or a "stable" coin with no clear reserves behind it, is a warning sign, not a feature.</li>
+    </ul></div>
+  <div class="box"><span class="tag">Celsius, 2022</span><b>"Earn 18%" on your coins.</b>
+    <ul>
+      <li>Celsius paid high interest on deposits by lending the coins out and making risky bets. In June 2022 it froze withdrawals, and it filed for bankruptcy in July.</li>
+      <li>Its former CEO later faced criminal charges over how it was run.</li>
+      <li><b>Lesson:</b> if a company pays far more than a bank, ask where the money really comes from. Depositors were treated as lenders, not owners, in bankruptcy.</li>
+    </ul></div>
+  <div class="box"><b>Read the primary sources yourself</b> (do not rely on a summary, including this one):
+    <ul>
+      <li>Court dockets: free search at courtlistener.com. Search the case names (FTX Trading, Terraform Labs, Celsius Network).</li>
+      <li>US government actions: justice.gov press releases and SEC.gov litigation releases for the same names.</li>
+      <li>Bitcoin whitepaper (bitcoin.org). ETF filings: SEC EDGAR. Stablecoin reserve reports: the issuer's own attestation page.</li>
+    </ul></div>
+
+  <h2>Scam patterns (memorise these)</h2>
+  <div class="box"><ul>
+    <li><b>Anyone asking for your seed phrase or private key is a scammer.</b> No real support person, exchange or "wallet repair" site ever needs it.</li>
+    <li><b>"Guaranteed" returns, "double your coins" giveaways</b> (even with a famous face or a verified-looking account).</li>
+    <li><b>Pig butchering:</b> a friendly stranger online builds trust for weeks, then steers you to a fake trading site that shows fake profits and blocks withdrawals.</li>
+    <li><b>Rug pulls:</b> a new token is hyped, then the creators sell everything and vanish. Anonymous team plus a new token is the classic pattern.</li>
+    <li><b>Fake sites and phishing:</b> a look-alike web address or a link in a message. Type the exchange address yourself or use a bookmark.</li>
+    <li><b>"Recovery" scams:</b> someone offers to get your lost coins back for a fee. They are the second scam.</li>
+    <li><b>Urgency:</b> "act in the next hour". Real opportunities do not vanish in an hour.</li>
+  </ul></div>
+
+  <h2>Where to hold coins (custody) checklist</h2>
+  <div class="box">
+    <label><input type="checkbox"> The company is regulated in my country, has operated for years, and publishes proof of reserves or audited statements.</label>
+    <label><input type="checkbox"> Two-factor login uses an authenticator app or security key, not just text messages.</label>
+    <label><input type="checkbox"> I tested a SMALL withdrawal to my own wallet before depositing a large amount.</label>
+    <label><input type="checkbox"> Only the amount I am actively trading stays on the exchange. The long-term holding is in a hardware wallet I control.</label>
+    <label><input type="checkbox"> My seed phrase is written on paper, stored offline in two places, and never typed into a computer or phone.</label>
+    <label><input type="checkbox"> I know the fees, and I can export my full transaction history for taxes.</label>
+    <label><input type="checkbox"> I know what happens to the account if I move abroad (some exchanges close accounts for non-residents).</label>
+  </div>
+
+  <h2>Risk checklist for any coin</h2>
+  <div class="box">
+    <label><input type="checkbox"> Can I explain in two sentences why it should be worth anything, without using the word "community"?</label>
+    <label><input type="checkbox"> Is it liquid (many buyers and sellers, small price gap)? Tiny coins can be impossible to sell.</label>
+    <label><input type="checkbox"> Who holds most of the supply? A few wallets holding most of it can dump on you.</label>
+    <label><input type="checkbox"> Are large amounts of new supply scheduled to be unlocked soon?</label>
+    <label><input type="checkbox"> Smart-contract risk: has the code been audited and used for years? Most new "apps" have bugs.</label>
+    <label><input type="checkbox"> Regulatory risk: could it be banned or declared a security where I live?</label>
+    <label><input type="checkbox"> If it fell 70% tomorrow, would I still be fine, and would I hold?</label>
+  </div>
+
+  <h2>Write your exit rule before you buy</h2>
+  <div class="box">Fill in on paper, date it, and do not change it while prices are moving:
+    <ul>
+      <li>The most money I am willing to lose in total: $______ (so I never put in more than this).</li>
+      <li>I will re-check this plan only on these dates: ______ (not during a crash or a rally).</li>
+      <li>I will sell some if: ______ (for example, my plan target is reached, or I need the money for the move).</li>
+      <li>I will NOT sell just because: the price dropped a lot in a day, someone online said so, or I am scared.</li>
+    </ul></div>
+
+  <h2>Taxes, briefly (a CPA must confirm)</h2>
+  <div class="box warn"><ul>
+    <li><b>US:</b> crypto is taxed as property. Selling, swapping one coin for another, or spending it is a taxable event. You report it on Form 8949 and Schedule D. Held under a year is usually taxed like ordinary income, over a year at a lower long-term rate.</li>
+    <li><b>Moving to Japan:</b> Japan generally taxes crypto gains as ordinary income at rates that can be high, and US citizens still file US taxes on worldwide income. Plan the timing of any selling with a CPA who knows both countries <b>before</b> you move.</li>
+    <li>This is why a rule that trades often (like a trend rule) is judged <b>after tax</b> against simply holding.</li>
+  </ul></div>
+
+  <div class="box you"><b>What only you can do:</b> choose where to hold the coins, decide the amount you can truly lose, talk to a CPA and a fee-only fiduciary advisor, and do the real buying yourself. Predicta only analyses and tests. It never places crypto orders.</div>
+</main>
+</body>
+</html>

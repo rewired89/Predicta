@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Predicta — Crypto</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --bg:#0b1120; --surface:#131d30; --border:#1e2d47; --blue:#38bdf8; --text:#e2e8f0; --muted:#64748b; --amber:#f59e0b; --green:#22c55e; --red:#ef4444; }
+  body { background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,sans-serif; min-height:100vh; line-height:1.5; }
+  main { max-width:720px; margin:0 auto; padding:32px 16px 64px; }
+  a { color:var(--blue); text-decoration:none; } .back { color:var(--muted); font-size:.8rem; }
+  h1 { font-size:1.6rem; margin:14px 0 6px; } h2 { font-size:1.05rem; margin:24px 0 6px; }
+  .sub { color:var(--muted); font-size:.92rem; }
+  .box { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:14px 16px; margin-top:12px; font-size:.93rem; }
+  .warn { border-color:#7c2d12; color:#fed7aa; }
+  button, select, input { background:#0f1a2e; color:var(--text); border:1px solid var(--border); border-radius:8px; padding:8px 12px; font-size:.9rem; margin:4px 6px 4px 0; }
+  button { cursor:pointer; } button:hover { border-color:var(--blue); }
+  table { width:100%; border-collapse:collapse; margin-top:8px; font-size:.86rem; }
+  th, td { text-align:left; padding:5px 8px; border-bottom:1px solid var(--border); } th { color:var(--muted); font-weight:600; }
+  .ok { color:var(--green); } .bad { color:var(--red); } .wait { color:var(--amber); }
+  pre { white-space:pre-wrap; font-size:.8rem; color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="/trading">← Stock Market</a>
+  <h1>Crypto</h1>
+  <p class="sub">Version 1: learn first, test one simple rule honestly, never place an order. BTC and ETH only, no leverage.</p>
+  <div class="box warn">Research and learning only. Nothing here buys or sells for you. Not financial or tax advice. Crypto can lose most of its value and you can lose everything you put in.</div>
+  <div class="box"><b>Start here:</b> <a href="/trade/crypto/learn">Learn first: failures, scams, custody, taxes, exit rule →</a></div>
+
+  <h2>1. Price data</h2>
+  <div class="box">
+    <div id="status" class="sub">Loading…</div>
+    <button onclick="backfill()">Download history (about 2 minutes)</button>
+    <button onclick="recordNow()">Record latest now</button>
+  </div>
+
+  <h2>2. The trend test (goal B: smaller drops)</h2>
+  <div class="box">
+    <div class="sub">Rule written before looking: hold a coin only while its last finished daily close is above its 200-day average, otherwise cash. Judged on whether the worst drop is much smaller than just holding, without losing much return, after fees and taxes. The final 30% of the history is a holdout that can be opened <b>once</b>.</div>
+    <select id="coin"><option>BTC</option><option>ETH</option></select>
+    <select id="variant"><option value="plain">200-day rule</option><option value="vol_scaled">200-day rule + smaller position when swings are big</option></select>
+    <button onclick="runTest(false)">Run on development period</button>
+    <button onclick="runTest(true)">Open the holdout (once only)</button>
+    <div id="test"></div>
+  </div>
+
+  <h2>3. Calculators</h2>
+  <div class="box">
+    <b>What would a big drop do to my money?</b><br>
+    Amount $<input id="amt" type="number" value="5000" style="width:100px"> falls <input id="drop" type="number" value="70" style="width:70px">%
+    <button onclick="dropCalc()">Show</button>
+    <div id="dropout" class="sub"></div>
+  </div>
+  <div class="box">
+    <b>Buy every month vs all at once</b> (uses the recorded prices)<br>
+    <select id="dcoin"><option>BTC</option><option>ETH</option></select>
+    $<input id="monthly" type="number" value="500" style="width:90px"> a month for
+    <input id="months" type="number" value="12" style="width:60px"> months
+    <button onclick="dca()">Compare</button>
+    <div id="dcaout"></div>
+  </div>
+  <div class="box">
+    <b>The biggest falls in the recorded history</b>
+    <select id="gcoin"><option>BTC</option><option>ETH</option></select>
+    <button onclick="drops()">Show</button>
+    <div id="dropsout"></div>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+function put(el, text, cls){ el.textContent = ''; const d = document.createElement('div'); d.textContent = text; if(cls) d.className = cls; el.appendChild(d); }
+function table(el, head, rows){
+  const t = document.createElement('table'), h = t.insertRow();
+  head.forEach(x => { const c = document.createElement('th'); c.textContent = x; h.appendChild(c); });
+  rows.forEach(r => { const tr = t.insertRow(); r.forEach(x => { tr.insertCell().textContent = x; }); });
+  el.appendChild(t);
+}
+async function j(url, opt){ const r = await fetch(url, opt); return r.json(); }
+async function status(){
+  try {
+    const s = await j('/trade/crypto/status');
+    const rows = (s.series || []).map(x => x.symbol + ' ' + x.tf + ': ' + x.n + ' bars, ' + x.a.slice(0,10) + ' to ' + x.b.slice(0,10));
+    let t = rows.length ? rows.join('  |  ') : 'No price data saved yet. Press "Download history".';
+    if (s.backfill && s.backfill.running) t += '  (download running…)';
+    put($('status'), t);
+  } catch(e){ put($('status'), 'Could not load status.', 'wait'); }
+}
+async function backfill(){ put($('status'), 'Starting…'); const r = await j('/trade/crypto/backfill', {method:'POST'}); put($('status'), r.started ? 'Download started. Refresh in about 2 minutes.' : (r.reason || 'Not started'), 'wait'); setTimeout(status, 15000); }
+async function recordNow(){ put($('status'), 'Recording…'); const r = await j('/trade/crypto/record', {method:'POST'}); put($('status'), JSON.stringify(r)); setTimeout(status, 1500); }
+async function runTest(holdout){
+  if (holdout && !confirm('The holdout can be opened only once per coin and rule. Open it now?')) return;
+  const el = $('test'); put(el, 'Running…', 'wait');
+  const r = await j('/trade/crypto/trend-test?coin=' + $('coin').value + '&variant=' + $('variant').value + '&holdout=' + holdout);
+  el.textContent = '';
+  if (r.status !== 'ok'){ put(el, r.status + (r.hint ? ' — ' + r.hint : '') + (r.opened_at ? ' (opened ' + r.opened_at.slice(0,10) + ')' : ''), 'wait'); return; }
+  put(el, r.plain, r.passes_B_both_costs ? 'ok' : 'bad');
+  const rows = [];
+  Object.keys(r.results).forEach(k => {
+    const x = r.results[k];
+    [['Rule', x.strategy], ['Buy and hold', x.buy_and_hold]].forEach(p => {
+      rows.push([k, p[0], p[1].cagr_pct + '%', p[1].max_drawdown_pct + '%', p[1].after_tax_cagr_pct == null ? '-' : p[1].after_tax_cagr_pct + '%', p[1].trades, p[1].time_invested_pct + '%']);
+    });
+  });
+  table(el, ['Cost/side', 'Who', 'Yearly return', 'Worst drop', 'After tax*', 'Trades', 'Time invested'], rows);
+  put(el.appendChild(document.createElement('div')), r.period + ': ' + r.from + ' to ' + r.to + '. *Example US tax rates (32% short, 15% long), replace with your own. Few trades means weak evidence even when it passes.', 'sub');
+}
+function dropCalc(){
+  const a = parseFloat($('amt').value), d = parseFloat($('drop').value) / 100;
+  const low = a * (1 - d), need = (1 / (1 - d) - 1) * 100;
+  put($('dropout'), '$' + a.toLocaleString() + ' becomes $' + Math.round(low).toLocaleString() + ' (you lose $' + Math.round(a - low).toLocaleString() + '). To get back to $' + a.toLocaleString() + ' it must then rise ' + Math.round(need) + '%. Would you hold, and could you afford it?');
+}
+async function dca(){
+  const el = $('dcaout'); put(el, 'Calculating…', 'wait');
+  const r = await j('/trade/crypto/simulate?coin=' + $('dcoin').value + '&monthly=' + $('monthly').value + '&months=' + $('months').value);
+  el.textContent = '';
+  if (r.status !== 'ok'){ put(el, r.status + (r.hint ? ' — ' + r.hint : ''), 'wait'); return; }
+  put(el, r.plain);
+  table(el, ['', 'Buy monthly', 'All at once'], [
+    ['Typical final value', '$' + r.median_final_dca, '$' + r.median_final_lump],
+    ['Worst start date, final as % of money put in', r.worst_final_dca_pct_of_put_in + '%', r.worst_final_lump_pct_of_put_in + '%'],
+    ['Starting dates that ended below money put in', r.windows_ending_below_put_in_dca_pct + '%', r.windows_ending_below_put_in_lump_pct + '%'],
+  ]);
+  put(el.appendChild(document.createElement('div')), 'Worst moment for the monthly buyer, value vs money put in so far: ' + r.worst_moment_dca_pct_of_put_in + '%. Past prices only, not a forecast. ' + r.windows_tested + ' starting dates.', 'sub');
+}
+async function drops(){
+  const el = $('dropsout'); put(el, 'Loading…', 'wait');
+  const r = await j('/trade/crypto/drops?coin=' + $('gcoin').value);
+  el.textContent = '';
+  if (!r.drops){ put(el, r.status || 'No data yet', 'wait'); return; }
+  table(el, ['Peak', 'Bottom', 'Fall', 'Days down', 'Days to recover'], r.drops.map(x => [x.peak_date, x.trough_date, x.fall_pct + '%', x.days_peak_to_trough, x.days_to_recover == null ? 'not yet' : x.days_to_recover]));
+}
+status(); dropCalc();
+</script>
+</body>
+</html>

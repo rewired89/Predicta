@@ -3786,6 +3786,70 @@ def trade_ideas_page():
     return HTMLResponse(content=(TEMPLATES_DIR / "trading_ideas.html").read_text(encoding="utf-8"))
 
 
+@app.get("/trade/crypto", response_class=HTMLResponse)
+def trade_crypto_page():
+    return HTMLResponse(content=(TEMPLATES_DIR / "trading_crypto.html").read_text(encoding="utf-8"))
+
+
+@app.get("/trade/crypto/learn", response_class=HTMLResponse)
+def trade_crypto_learn_page():
+    return HTMLResponse(content=(TEMPLATES_DIR / "trading_crypto_learn.html").read_text(encoding="utf-8"))
+
+
+@app.get("/trade/crypto/status")
+def crypto_status():
+    from fetchers.crypto_data import status
+    return status()
+
+
+@app.post("/trade/crypto/backfill")
+def crypto_backfill(years_daily: int = 8, years_hourly: int = 4):
+    """Long BTC/ETH history from Coinbase's free public candles, in a background thread (about 2 minutes)."""
+    from fetchers.crypto_data import start_backfill_async
+    return start_backfill_async(max(1, min(years_daily, 12)), max(1, min(years_hourly, 6)))
+
+
+@app.post("/trade/crypto/record")
+def crypto_record():
+    from fetchers.crypto_data import record_recent
+    return record_recent()
+
+
+def _crypto_coin(coin: str) -> str:
+    c = (coin or "BTC").upper()
+    return c if c in ("BTC", "ETH") else "BTC"
+
+
+@app.get("/trade/crypto/trend-test")
+def crypto_trend_test(coin: str = "BTC", variant: str = "plain", holdout: bool = False, cost_bps: float = 20.0):
+    """Pre-registered goal-B test: 200-day trend rule vs buy-and-hold. The holdout opens once per coin and rule."""
+    from fetchers.crypto_data import load
+    from models.crypto.backtest import run_trend_test
+    c = _crypto_coin(coin)
+    v = variant if variant in ("plain", "vol_scaled") else "plain"
+    return run_trend_test(load(c, "1D"), load(c, "1H"), c, variant=v, cost_bps=max(0.0, min(cost_bps, 200.0)), holdout=holdout)
+
+
+@app.get("/trade/crypto/simulate")
+def crypto_simulate(coin: str = "BTC", monthly: float = 500.0, months: int = 12, fee_bps: float = 20.0):
+    from fetchers.crypto_data import load
+    from models.crypto.simulator import dca_vs_lump
+    df = load(_crypto_coin(coin), "1D")
+    if df.empty:
+        return {"status": "no price data yet", "hint": "press Download history on the Crypto page first"}
+    return dca_vs_lump(df["close"].to_numpy(dtype=float), max(1.0, monthly), max(2, min(months, 48)), max(0.0, min(fee_bps, 200.0)))
+
+
+@app.get("/trade/crypto/drops")
+def crypto_drops(coin: str = "BTC"):
+    from fetchers.crypto_data import load
+    from models.crypto.simulator import drawdowns
+    df = load(_crypto_coin(coin), "1D")
+    if df.empty:
+        return {"status": "no price data yet"}
+    return {"coin": _crypto_coin(coin), "days": len(df), "from": str(df["ts"].iloc[0].date()), "drops": drawdowns(df["ts"], df["close"].to_numpy(dtype=float))}
+
+
 @app.get("/trade/research", response_class=HTMLResponse)
 def trade_research_page():
     return HTMLResponse(content=(TEMPLATES_DIR / "trading_research.html").read_text(encoding="utf-8"))
