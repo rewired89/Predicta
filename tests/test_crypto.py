@@ -39,6 +39,13 @@ eq = np.r_[1.0, np.ones(398), 1.5]; w = np.r_[np.ones(399), 0]
 at2 = bt.after_tax(eq, w, [(0, "in", 1.0), (399, "out", 1.5)])
 assert abs(at2 - (1.5 - 0.15 * 0.5)) < 1e-12
 
+# 5b. netting inside one calendar year: +0.5 then -0.3 (dollars of equity) -> tax only on the net 0.2: 1.2 - 0.32*0.2 = 1.136
+eq3 = np.array([1.0, 1.5, 1.5, 1.2]); w3 = np.array([1, 0, 1, 0])
+at3 = bt.after_tax(eq3, w3, [(0, "in", 1.0), (1, "out", 1.5), (2, "in", 1.5), (3, "out", 1.2)], years=np.array([2024] * 4))
+assert abs(at3 - 1.136) < 1e-12, at3
+# same trades in two different years: the +0.5 is taxed on its own at year end (1.5 -> 1.34), then the -0.3 only carries forward
+at4 = bt.after_tax(eq3, w3, [(0, "in", 1.0), (1, "out", 1.5), (2, "in", 1.5), (3, "out", 1.2)], years=np.array([2024, 2024, 2025, 2025]))
+assert abs(at4 - (1.2 - 0.16 * (1.2 / 1.5))) < 1e-9, at4
 # 6. end to end on synthetic data: up, crash, recover with wiggles. Trend rule should cut the drawdown; holdout opens once.
 rng = np.random.default_rng(3)
 drift = np.r_[np.full(700, 0.002), np.full(200, -0.008), np.full(400, 0.0025), np.zeros(300)]
@@ -67,4 +74,14 @@ assert sim.dca_vs_lump(up, 100, 6, fee_bps=0)["dca_beats_lump_pct"] == 0        
 tsx = pd.Series(pd.date_range("2024-01-01", periods=6, freq="D"))
 dd = sim.drawdowns(tsx, np.array([1, 2, 1, 1.5, 2.5, 2.0]))
 assert dd[0]["fall_pct"] == -50.0 and dd[0]["days_to_recover"] == 2 and dd[1]["fall_pct"] == -20.0
+# 8. with hourly data: exec price is the 01:00 UTC hourly open, hourly start limits the evaluable range, and it runs without error
+hts = pd.date_range(ts[600], periods=(len(ts) - 600) * 24, freq="h", tz="UTC")
+hpx = np.repeat(px[600:], 24) * (1 + 0.001 * np.sin(np.arange(len(hts))))
+hourly = pd.DataFrame({"ts": hts, "open": hpx, "high": hpx, "low": hpx, "close": hpx, "volume": 1.0})
+exh, used = bt.exec_prices(daily, hourly)
+i = 700
+assert abs(exh[i] - float(hourly.loc[hourly["ts"] == daily["ts"].iloc[i] + pd.Timedelta(hours=1), "open"].iloc[0])) < 1e-9
+assert used.mean() > 0.4
+rh = bt.run_trend_test(daily, hourly, "BTC", register=False)
+assert rh["status"] == "ok" and rh["hourly_exec_share_pct"] > 90, rh      # period starts where hourly bars exist, so almost every day uses a real hourly open
 print("crypto tests OK")

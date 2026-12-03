@@ -75,32 +75,58 @@ def simulate(close: np.ndarray, exec_px: np.ndarray, target: np.ndarray, s: int,
     return {"equity": np.array(eqs), "weights": np.array(ws), "trades": trades, "events": events}
 
 
-def after_tax(equity: np.ndarray, weights: np.ndarray, events: list, short=SHORT_TAX, long=LONG_TAX) -> float:
-    """Whole-position round trips taxed when they close (open position treated as sold at the end). Losses carry forward
-    against later gains. Tax is paid out of equity at once (no deferral), a simplification. Whole-weight (0/1) strategies only."""
-    scale, carry, entry = 1.0, 0.0, None
+def after_tax(equity: np.ndarray, weights: np.ndarray, events: list, short=SHORT_TAX, long=LONG_TAX, years=None) -> float:
+    """Whole-position round trips. Each round trip is short-term (<365 days) or long-term. Within a calendar year the gains and
+    losses are NETTED and tax is paid when the year closes (at the next year's first exit, or at the end); a net loss carries
+    forward against later gains. Open position at the end is treated as sold. Simplifications: no $3,000 loss deduction, no state
+    tax, whole-weight (0/1) strategies only. `years` = calendar year of each day index (None = everything counts as one year)."""
+    scale, carry = 1.0, 0.0
     seq = list(events)
     if len(weights) and weights[-1] > 0:
         seq.append((len(equity) - 1, "out", float(equity[-1])))
+    entry, cur_year, sg, lg = None, None, 0.0, 0.0
+
+    def settle(eq_now):
+        nonlocal scale, carry, sg, lg
+        gs, gl = sg, lg
+        if gs < 0 < gl:
+            gl, gs = max(0.0, gl + gs), 0.0
+        elif gl < 0 < gs:
+            gs, gl = max(0.0, gs + gl), 0.0
+        net = gs + gl
+        if net < 0 or (gs <= 0 and gl <= 0):
+            carry += -(gs + gl) if (gs + gl) < 0 else 0.0
+            tax = 0.0
+        else:
+            use = min(carry, net)
+            carry -= use
+            frac = (net - use) / net if net > 0 else 0.0
+            tax = (short * gs + long * gl) * frac
+        sg, lg = 0.0, 0.0
+        if tax > 0 and eq_now > 0:
+            tax = min(tax, 0.95 * eq_now * scale)          # tax can never exceed what is left
+            scale *= 1 - tax / (eq_now * scale)
+
     for idx, kind, eq_pre in seq:
+        y = None if years is None else int(years[min(idx, len(years) - 1)])
+        if cur_year is not None and y != cur_year:
+            settle(eq_pre)
+        cur_year = y
         if kind == "in":
-            entry = (idx, eq_pre)
+            entry = (idx, eq_pre, scale)
         elif entry is not None:
-            i0, e0 = entry
-            gain = (eq_pre / e0 - 1.0) * e0 * scale
-            held = idx - i0
-            if gain > 0:
-                use = min(carry, gain)
-                carry -= use
-                tax = (long if held >= 365 else short) * (gain - use)
-                scale *= 1 - tax / (eq_pre * scale)
+            i0, e0, sc0 = entry
+            gain = (eq_pre - e0) * sc0
+            if idx - i0 >= 365:
+                lg += gain
             else:
-                carry += -gain
+                sg += gain
             entry = None
+    settle(float(equity[-1]))
     return float(equity[-1] * scale)
 
 
-def metrics(res: dict, n_days: int, tax: bool = True) -> dict:
+def metrics(res: dict, n_days: int, tax: bool = True, years=None) -> dict:
     eq = res["equity"]
     daily = np.diff(np.r_[1.0, eq]) / np.r_[1.0, eq][:-1]
     out = {"cagr_pct": round(_cagr(eq[-1], n_days) * 100, 2), "max_drawdown_pct": round(max_drawdown(np.r_[1.0, eq]) * 100, 2),
@@ -108,7 +134,7 @@ def metrics(res: dict, n_days: int, tax: bool = True) -> dict:
            "trades": int(res["trades"]), "time_invested_pct": round(float(np.mean(res["weights"] > 0)) * 100, 1),
            "final_multiple": round(float(eq[-1]), 3)}
     if tax:
-        at = after_tax(eq, res["weights"], res["events"])
+        at = after_tax(eq, res["weights"], res["events"], years=years)
         out["after_tax_cagr_pct"] = round(_cagr(at, n_days) * 100, 2)
     return out
 
@@ -146,19 +172,19 @@ def build_targets(close: np.ndarray, variant: str, sma_days: int = SMA_DAYS) -> 
     return tgt
 
 
-def exec_prices(daily: pd.DataFrame, hourly: pd.DataFrame | None) -> tuple[np.ndarray, float]:
+def exec_prices(daily: pd.DataFrame, hourly: pd.DataFrame | None) -> tuple[np.ndarray, np.ndarray]:
     """Price for a change on day d: open of the hourly bar starting 01:00 UTC on day d (signal is at 00:00); falls back to the
-    daily open of day d. Returns (prices, share of days that used real hourly bars)."""
+    daily open of day d. Returns (prices, boolean mask of days that used a real hourly open)."""
     ex = daily["open"].to_numpy(dtype=float).copy()
-    used = 0
+    used = np.zeros(len(ex), dtype=bool)
     if hourly is not None and not hourly.empty:
         h = hourly.set_index("ts")["open"]
         for i, t in enumerate(daily["ts"]):
             key = t + pd.Timedelta(hours=1)
             if key in h.index:
                 ex[i] = float(h.loc[key])
-                used += 1
-    return ex, used / max(len(ex), 1)
+                used[i] = True
+    return ex, used
 
 
 def _holdout_state(key: str):
@@ -181,11 +207,11 @@ def run_trend_test(daily: pd.DataFrame, hourly: pd.DataFrame | None, coin: str, 
                 "hint": "run POST /trade/crypto/backfill first (about 8 years of daily bars are available from Coinbase)"}
     daily = daily.sort_values("ts").reset_index(drop=True)
     close = daily["close"].to_numpy(dtype=float)
-    ex, hourly_share = exec_prices(daily, hourly)
+    ex, hourly_used = exec_prices(daily, hourly)
     first_ok = SMA_DAYS + 1
     if hourly is not None and not hourly.empty:   # every trade needs a real hourly open
         hts = hourly["ts"].min()
-        first_h = int(np.searchsorted(daily["ts"].to_numpy(), np.datetime64(hts.tz_convert(None)), side="left")) + 1
+        first_h = int(daily["ts"].searchsorted(hts, side="left")) + 1     # both tz-aware UTC
         first_ok = max(first_ok, first_h)
     n_eval = len(close) - first_ok
     if n_eval < 400:
@@ -206,19 +232,26 @@ def run_trend_test(daily: pd.DataFrame, hourly: pd.DataFrame | None, coin: str, 
             reg_id = have[0]["id"] if have else rr.register_test(NAMES[variant], HYP[variant], "max drawdown vs buy-and-hold, CAGR gap", RULE)["id"]
         except Exception:
             pass
+    gap = np.abs(ex[s:e + 1] / close[s - 1:e] - 1.0)
+    gap_p95 = float(np.percentile(gap[hourly_used[s:e + 1]], 95)) if hourly_used[s:e + 1].any() else 0.0
+    if gap_p95 > 0.15:
+        return {"status": "hourly and daily prices disagree (95th percentile gap " + f"{gap_p95 * 100:.0f}%)",
+                "hint": "the two series come from different venues or one is wrong; check the saved data before trusting any result"}
     tgt = build_targets(close, variant)
     n_days = e - s + 1
     out = {"status": "ok", "coin": coin, "variant": variant, "period": "HOLDOUT (opened once)" if holdout else "development",
            "from": str(daily["ts"].iloc[s].date()), "to": str(daily["ts"].iloc[e].date()), "days": n_days,
-           "hourly_exec_share_pct": round(hourly_share * 100, 1), "registry_id": reg_id, "results": {}}
+           "hourly_exec_share_pct": round(float(hourly_used[s:e + 1].mean()) * 100, 1),
+           "hourly_vs_daily_gap_p95_pct": round(gap_p95 * 100, 2), "registry_id": reg_id, "results": {}}
     ok_all = True
     for bps in (cost_bps, 50.0) if cost_bps != 50.0 else (50.0,):
         cost = bps / 1e4
         st = simulate(close, ex, tgt, s, e, cost)
         bh = simulate(close, ex, np.ones(len(close)), s, e, cost)
         # buy-and-hold pays its entry cost only (it never exits)
-        m_s = metrics(st, n_days, tax=tax and variant == "plain")
-        m_b = metrics(bh, n_days, tax=tax)
+        yrs = daily["ts"].dt.year.to_numpy()[s:e + 1]
+        m_s = metrics(st, n_days, tax=tax and variant == "plain", years=yrs)
+        m_b = metrics(bh, n_days, tax=tax, years=yrs)
         passed = abs(m_s["max_drawdown_pct"]) <= DD_RATIO_MAX * abs(m_b["max_drawdown_pct"])
         passed = passed and (m_s["cagr_pct"] >= m_b["cagr_pct"] - CAGR_GAP_MAX * 100) and m_s["trades"] >= MIN_TRADES
         ok_all = ok_all and passed

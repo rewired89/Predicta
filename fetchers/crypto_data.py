@@ -111,7 +111,7 @@ def record_recent(days: int = 10) -> dict:
     return res
 
 
-def backfill(years_daily: int = 8, years_hourly: int = 4) -> dict:
+def backfill(years_daily: int = 10, years_hourly: int = 10) -> dict:
     """One-off: long history from Coinbase (daily and hourly), then Alpaca on top for its own recent range."""
     end = datetime.now(timezone.utc)
     res = {}
@@ -147,7 +147,7 @@ def status() -> dict:
 _BF = {"running": False, "started_at": None, "finished_at": None, "result": None}
 
 
-def start_backfill_async(years_daily: int = 8, years_hourly: int = 4) -> dict:
+def start_backfill_async(years_daily: int = 10, years_hourly: int = 10) -> dict:
     """Backfill runs for a minute or two, so it runs in a background thread and status() shows how it went."""
     import threading
     if _BF["running"]:

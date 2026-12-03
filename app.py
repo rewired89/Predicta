@@ -3803,10 +3803,11 @@ def crypto_status():
 
 
 @app.post("/trade/crypto/backfill")
-def crypto_backfill(years_daily: int = 8, years_hourly: int = 4):
-    """Long BTC/ETH history from Coinbase's free public candles, in a background thread (about 2 minutes)."""
+def crypto_backfill(years_daily: int = 10, years_hourly: int = 10):
+    """Long BTC/ETH history from Coinbase's free public candles, in a background thread (about 5 minutes).
+    10 years so the test sees the 2018 and 2022 crashes, which is where a drawdown rule has to prove itself."""
     from fetchers.crypto_data import start_backfill_async
-    return start_backfill_async(max(1, min(years_daily, 12)), max(1, min(years_hourly, 6)))
+    return start_backfill_async(max(1, min(years_daily, 12)), max(1, min(years_hourly, 12)))
 
 
 @app.post("/trade/crypto/record")

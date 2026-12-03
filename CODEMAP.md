@@ -13797,3 +13797,5 @@ fetchers/health_check.py: run_health_check() -> {headline, checks[{status ok|war
 - `fetchers/alpaca.py`: `_et_now`, `_drop_partial_today`; `get_daily_bars(..., completed_only=True)` drops today's still-forming bar before 16:00 ET.
 
 - Crypto v1: `fetchers/crypto_data.py` (`store`, `fetch_alpaca`, `fetch_coinbase`, `record_recent`, `backfill`, `start_backfill_async`, `load`, table `crypto_bars`); `models/crypto/backtest.py` (`simulate`, `build_targets`, `after_tax`, `run_trend_test`, table `crypto_holdout_log`); `models/crypto/simulator.py` (`dca_vs_lump`, `drawdowns`); routes `/trade/crypto`, `/trade/crypto/learn`, `/trade/crypto/{status,backfill,record,trend-test,simulate,drops}`; templates `trading_crypto.html`, `trading_crypto_learn.html`; hub card in `trading_hub.html`; recording hook in `vol_tracking.daily_job`; test `tests/test_crypto.py`.
+
+- `scripts/crypto_check.py` (standalone BTC/ETH download + development-period test, never starts the server); `backtest.after_tax` now nets per calendar year; `run_trend_test` adds `hourly_vs_daily_gap_p95_pct` guard.

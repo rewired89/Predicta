@@ -33,7 +33,7 @@
   <h2>1. Price data</h2>
   <div class="box">
     <div id="status" class="sub">Loading…</div>
-    <button onclick="backfill()">Download history (about 2 minutes)</button>
+    <button onclick="backfill()">Download history (about 5 minutes)</button>
     <button onclick="recordNow()">Record latest now</button>
   </div>
 
@@ -88,7 +88,7 @@ async function status(){
     put($('status'), t);
   } catch(e){ put($('status'), 'Could not load status.', 'wait'); }
 }
-async function backfill(){ put($('status'), 'Starting…'); const r = await j('/trade/crypto/backfill', {method:'POST'}); put($('status'), r.started ? 'Download started. Refresh in about 2 minutes.' : (r.reason || 'Not started'), 'wait'); setTimeout(status, 15000); }
+async function backfill(){ put($('status'), 'Starting…'); const r = await j('/trade/crypto/backfill', {method:'POST'}); put($('status'), r.started ? 'Download started. Refresh in about 5 minutes.' : (r.reason || 'Not started'), 'wait'); setTimeout(status, 15000); }
 async function recordNow(){ put($('status'), 'Recording…'); const r = await j('/trade/crypto/record', {method:'POST'}); put($('status'), JSON.stringify(r)); setTimeout(status, 1500); }
 async function runTest(holdout){
   if (holdout && !confirm('The holdout can be opened only once per coin and rule. Open it now?')) return;
