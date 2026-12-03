@@ -9,8 +9,23 @@ predicta.db, then runs the pre-registered goal-B trend test on the DEVELOPMENT p
 import argparse
 import os
 import sys
+import types
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+
+
+def _stub_heavy_packages():
+    """Predicta's package __init__ files import the whole app (httpx, scikit-learn, xgboost...). This script only needs
+    requests, pandas and numpy, so load just the submodules it uses by replacing those packages with empty shells."""
+    for name, rel in (("fetchers", "fetchers"), ("models", "models"), ("models.trading", os.path.join("models", "trading"))):
+        if name not in sys.modules:
+            m = types.ModuleType(name)
+            m.__path__ = [os.path.join(ROOT, rel)]
+            sys.modules[name] = m
+
+
+_stub_heavy_packages()
 
 
 def main(argv=None) -> int:

@@ -8,6 +8,7 @@ Research discipline (2026-12-01, chunk 1 of the 'deeper, not bigger' plan). Read
 3. Forward proof: each day's volatility forecasts are hashed into a chain (each day's hash includes the
    previous day's) so nobody can edit past forecasts after seeing outcomes. The hash goes to HSIP if configured.
 """
+from __future__ import annotations
 import hashlib
 import json
 from datetime import datetime, timezone
