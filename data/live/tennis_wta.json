@@ -1,5 +1,5 @@
 {
-  "fetched_at": "2026-12-04T19:29:36.095981+00:00",
+  "fetched_at": "2026-12-04T23:34:38.695513+00:00",
   "data": {
     "leagues": [
       {
@@ -31,7 +31,7 @@
               "full",
               "default"
             ],
-            "lastUpdated": "2026-12-03T21:03Z"
+            "lastUpdated": "2026-12-03T19:18Z"
           },
           {
             "href": "https://a.espncdn.com/combiner/i?img=/redesign/assets/img/icons/ESPN-icon-tennis.png",
@@ -42,7 +42,7 @@
               "full",
               "dark"
             ],
-            "lastUpdated": "2026-12-03T21:03Z"
+            "lastUpdated": "2026-12-03T19:18Z"
           }
         ],
         "calendarType": "day",
@@ -4370,17 +4370,17 @@
                 "date": "2026-12-04T17:40Z",
                 "startDate": "2026-12-04T17:40Z",
                 "timeValid": true,
-                "recent": true,
+                "recent": false,
                 "status": {
                   "period": 3,
                   "type": {
-                    "id": "2",
-                    "name": "STATUS_IN_PROGRESS",
-                    "state": "in",
-                    "completed": false,
-                    "description": "In Progress",
-                    "detail": "3rd Set",
-                    "shortDetail": "3rd"
+                    "id": "3",
+                    "name": "STATUS_FINAL",
+                    "state": "post",
+                    "completed": true,
+                    "description": "Final",
+                    "detail": "Final",
+                    "shortDetail": "Final"
                   }
                 },
                 "venue": {
@@ -4394,7 +4394,7 @@
                 },
                 "notes": [
                   {
-                    "text": "(8) Clara Burel (FRA) leads (1) Sonay Kartal (GBR) 4-6 6-3 1-0",
+                    "text": "(8) Clara Burel (FRA) bt (1) Sonay Kartal (GBR) 4-6 6-3 6-3",
                     "type": "event"
                   }
                 ],
@@ -4408,7 +4408,7 @@
                     "type": "athlete",
                     "order": 2,
                     "homeAway": "away",
-                    "possession": false,
+                    "winner": true,
                     "curatedRank": {
                       "current": 8
                     },
@@ -4422,7 +4422,8 @@
                         "winner": true
                       },
                       {
-                        "value": 1.0
+                        "value": 6.0,
+                        "winner": true
                       }
                     ],
                     "athlete": {
@@ -4462,7 +4463,7 @@
                     "type": "athlete",
                     "order": 1,
                     "homeAway": "home",
-                    "possession": true,
+                    "winner": false,
                     "curatedRank": {
                       "current": 1
                     },
@@ -4476,7 +4477,8 @@
                         "winner": false
                       },
                       {
-                        "value": 0.0
+                        "value": 3.0,
+                        "winner": false
                       }
                     ],
                     "athlete": {
@@ -4511,11 +4513,6 @@
                     "statistics": []
                   }
                 ],
-                "situation": {
-                  "onFirst": false,
-                  "onSecond": false,
-                  "onThird": false
-                },
                 "tournamentId": 801,
                 "type": {
                   "id": "2",
@@ -4531,20 +4528,20 @@
               {
                 "id": "186879",
                 "uid": "s:850~l:900~e:801-2026~c:186879",
-                "date": "2026-12-04T19:40Z",
-                "startDate": "2026-12-04T19:40Z",
+                "date": "2026-12-04T20:20Z",
+                "startDate": "2026-12-04T20:20Z",
                 "timeValid": true,
-                "recent": true,
+                "recent": false,
                 "status": {
-                  "period": 1,
+                  "period": 3,
                   "type": {
-                    "id": "1",
-                    "name": "STATUS_SCHEDULED",
-                    "state": "pre",
-                    "completed": false,
-                    "description": "Scheduled",
-                    "detail": "Fri, December 4th at 2:40 PM EST",
-                    "shortDetail": "12/4 - 2:40 PM EST"
+                    "id": "3",
+                    "name": "STATUS_FINAL",
+                    "state": "post",
+                    "completed": true,
+                    "description": "Final",
+                    "detail": "Final",
+                    "shortDetail": "Final"
                   }
                 },
                 "venue": {
@@ -4556,7 +4553,12 @@
                     "periods": 3
                   }
                 },
-                "notes": [],
+                "notes": [
+                  {
+                    "text": "(7) Teodora Kostovic (SER) bt Weronika Falkowska (POL) 3-6 7-5 7-5",
+                    "type": "event"
+                  }
+                ],
                 "geoBroadcasts": [],
                 "broadcasts": [],
                 "broadcast": "",
@@ -4567,9 +4569,24 @@
                     "type": "athlete",
                     "order": 2,
                     "homeAway": "away",
+                    "winner": true,
                     "curatedRank": {
                       "current": 7
                     },
+                    "linescores": [
+                      {
+                        "value": 3.0,
+                        "winner": false
+                      },
+                      {
+                        "value": 7.0,
+                        "winner": true
+                      },
+                      {
+                        "value": 7.0,
+                        "winner": true
+                      }
+                    ],
                     "athlete": {
                       "guid": "ca370891-0413-3862-9637-1cfaa120eb76",
                       "displayName": "Teodora Kostovic",
@@ -4607,6 +4624,21 @@
                     "type": "athlete",
                     "order": 1,
                     "homeAway": "home",
+                    "winner": false,
+                    "linescores": [
+                      {
+                        "value": 6.0,
+                        "winner": true
+                      },
+                      {
+                        "value": 5.0,
+                        "winner": false
+                      },
+                      {
+                        "value": 5.0,
+                        "winner": false
+                      }
+                    ],
                     "athlete": {
                       "guid": "44cdcd8b-f059-31d0-9a7f-9027afbcc7c4",
                       "displayName": "Weronika Falkowska",
@@ -4808,30 +4840,82 @@
                 "broadcast": "",
                 "competitors": [
                   {
-                    "id": "-4",
-                    "uid": "s:850~l:900~a:-4",
+                    "id": "16002",
+                    "uid": "s:850~l:900~a:16002",
                     "type": "athlete",
                     "order": 2,
                     "homeAway": "away",
+                    "curatedRank": {
+                      "current": 7
+                    },
                     "athlete": {
-                      "displayName": "TBD",
-                      "shortName": "TBD",
-                      "fullName": "TBD",
-                      "links": []
+                      "guid": "ca370891-0413-3862-9637-1cfaa120eb76",
+                      "displayName": "Teodora Kostovic",
+                      "shortName": "T. Kostovic",
+                      "fullName": "Teodora Kostovic",
+                      "flag": {
+                        "href": "https://a.espncdn.com/i/teamlogos/countries/500/ser.png",
+                        "alt": "Serbia",
+                        "rel": [
+                          "country-flag"
+                        ]
+                      },
+                      "links": [
+                        {
+                          "language": "en-US",
+                          "rel": [
+                            "playercard",
+                            "desktop",
+                            "athlete"
+                          ],
+                          "href": "https://www.espn.com/tennis/player/_/id/16002/teodora-kostovic",
+                          "text": "Player Card",
+                          "shortText": "Player Card",
+                          "isExternal": false,
+                          "isPremium": false,
+                          "isHidden": false
+                        }
+                      ]
                     },
                     "statistics": []
                   },
                   {
-                    "id": "-3",
-                    "uid": "s:850~l:900~a:-3",
+                    "id": "3508",
+                    "uid": "s:850~l:900~a:3508",
                     "type": "athlete",
                     "order": 1,
                     "homeAway": "home",
+                    "curatedRank": {
+                      "current": 8
+                    },
                     "athlete": {
-                      "displayName": "TBD",
-                      "shortName": "TBD",
-                      "fullName": "TBD",
-                      "links": []
+                      "guid": "ae5e5017-94a5-321e-832f-12e149cf4a86",
+                      "displayName": "Clara Burel",
+                      "shortName": "C. Burel",
+                      "fullName": "Clara Burel",
+                      "flag": {
+                        "href": "https://a.espncdn.com/i/teamlogos/countries/500/fra.png",
+                        "alt": "France",
+                        "rel": [
+                          "country-flag"
+                        ]
+                      },
+                      "links": [
+                        {
+                          "language": "en-US",
+                          "rel": [
+                            "playercard",
+                            "desktop",
+                            "athlete"
+                          ],
+                          "href": "https://www.espn.com/tennis/player/_/id/3508/clara-burel",
+                          "text": "Player Card",
+                          "shortText": "Player Card",
+                          "isExternal": false,
+                          "isPremium": false,
+                          "isHidden": false
+                        }
+                      ]
                     },
                     "statistics": []
                   }
@@ -11139,9 +11223,9 @@
               {
                 "id": "186919",
                 "uid": "s:850~l:900~e:1038-2026~c:186919",
-                "date": "2026-12-05T05:00Z",
-                "startDate": "2026-12-05T05:00Z",
-                "timeValid": false,
+                "date": "2026-12-05T15:30Z",
+                "startDate": "2026-12-05T15:30Z",
+                "timeValid": true,
                 "recent": false,
                 "status": {
                   "period": 1,
@@ -11151,13 +11235,13 @@
                     "state": "pre",
                     "completed": false,
                     "description": "Scheduled",
-                    "detail": "M/d - 'TBD'",
-                    "shortDetail": "TBD"
+                    "detail": "Sat, December 5th at 10:30 AM EST",
+                    "shortDetail": "12/5 - 10:30 AM EST"
                   }
                 },
                 "venue": {
                   "fullName": "Quito, Ecuador",
-                  "court": ""
+                  "court": "Center Court"
                 },
                 "format": {
                   "regulation": {
@@ -11259,9 +11343,9 @@
               {
                 "id": "186918",
                 "uid": "s:850~l:900~e:1038-2026~c:186918",
-                "date": "2026-12-05T05:00Z",
-                "startDate": "2026-12-05T05:00Z",
-                "timeValid": false,
+                "date": "2026-12-05T17:00Z",
+                "startDate": "2026-12-05T17:00Z",
+                "timeValid": true,
                 "recent": false,
                 "status": {
                   "period": 1,
@@ -11271,13 +11355,13 @@
                     "state": "pre",
                     "completed": false,
                     "description": "Scheduled",
-                    "detail": "M/d - 'TBD'",
-                    "shortDetail": "TBD"
+                    "detail": "Sat, December 5th at 12:00 PM EST",
+                    "shortDetail": "12/5 - 12:00 PM EST"
                   }
                 },
                 "venue": {
                   "fullName": "Quito, Ecuador",
-                  "court": ""
+                  "court": "Center Court"
                 },
                 "format": {
                   "regulation": {
@@ -12354,17 +12438,17 @@
                 "date": "2026-12-04T18:20Z",
                 "startDate": "2026-12-04T18:20Z",
                 "timeValid": true,
-                "recent": true,
+                "recent": false,
                 "status": {
                   "period": 2,
                   "type": {
-                    "id": "2",
-                    "name": "STATUS_IN_PROGRESS",
-                    "state": "in",
-                    "completed": false,
-                    "description": "In Progress",
-                    "detail": "2nd Set",
-                    "shortDetail": "2nd"
+                    "id": "3",
+                    "name": "STATUS_FINAL",
+                    "state": "post",
+                    "completed": true,
+                    "description": "Final",
+                    "detail": "Final",
+                    "shortDetail": "Final"
                   }
                 },
                 "venue": {
@@ -12378,7 +12462,7 @@
                 },
                 "notes": [
                   {
-                    "text": "(2) Laura Pigossi (BRA) & Darja Semenistaja (LAT) leads Miriana Tona (ITA) & Marie Vogt (GER) 6-3 5-4",
+                    "text": "(2) Laura Pigossi (BRA) & Darja Semenistaja (LAT) bt Miriana Tona (ITA) & Marie Vogt (GER) 6-3 6-4",
                     "type": "event"
                   }
                 ],
@@ -12392,7 +12476,7 @@
                     "type": "team",
                     "order": 2,
                     "homeAway": "away",
-                    "possession": false,
+                    "winner": true,
                     "curatedRank": {
                       "current": 2
                     },
@@ -12402,7 +12486,8 @@
                         "winner": true
                       },
                       {
-                        "value": 5.0
+                        "value": 6.0,
+                        "winner": true
                       }
                     ],
                     "roster": {
@@ -12477,14 +12562,15 @@
                     "type": "team",
                     "order": 1,
                     "homeAway": "home",
-                    "possession": true,
+                    "winner": false,
                     "linescores": [
                       {
                         "value": 3.0,
                         "winner": false
                       },
                       {
-                        "value": 4.0
+                        "value": 4.0,
+                        "winner": false
                       }
                     ],
                     "roster": {
@@ -12554,11 +12640,6 @@
                     "statistics": []
                   }
                 ],
-                "situation": {
-                  "onFirst": false,
-                  "onSecond": false,
-                  "onThird": false
-                },
                 "tournamentId": 1038,
                 "type": {
                   "id": "4",
@@ -12574,20 +12655,20 @@
               {
                 "id": "186923",
                 "uid": "s:850~l:900~e:1038-2026~c:186923",
-                "date": "2026-12-04T19:40Z",
-                "startDate": "2026-12-04T19:40Z",
+                "date": "2026-12-04T19:45Z",
+                "startDate": "2026-12-04T19:45Z",
                 "timeValid": true,
-                "recent": true,
+                "recent": false,
                 "status": {
-                  "period": 1,
+                  "period": 2,
                   "type": {
-                    "id": "1",
-                    "name": "STATUS_SCHEDULED",
-                    "state": "pre",
-                    "completed": false,
-                    "description": "Scheduled",
-                    "detail": "Fri, December 4th at 2:40 PM EST",
-                    "shortDetail": "12/4 - 2:40 PM EST"
+                    "id": "3",
+                    "name": "STATUS_FINAL",
+                    "state": "post",
+                    "completed": true,
+                    "description": "Final",
+                    "detail": "Final",
+                    "shortDetail": "Final"
                   }
                 },
                 "venue": {
@@ -12599,7 +12680,12 @@
                     "periods": 3
                   }
                 },
-                "notes": [],
+                "notes": [
+                  {
+                    "text": "(1) Zhibek Kulambayeva (KAZ) & Valeriya Strakhova (UKR) bt Varvara Lepchenko (USA) & Anastasia Zolotareva (RUS) 6-4 6-1",
+                    "type": "event"
+                  }
+                ],
                 "geoBroadcasts": [],
                 "broadcasts": [],
                 "broadcast": "",
@@ -12610,6 +12696,17 @@
                     "type": "team",
                     "order": 2,
                     "homeAway": "away",
+                    "winner": false,
+                    "linescores": [
+                      {
+                        "value": 4.0,
+                        "winner": false
+                      },
+                      {
+                        "value": 1.0,
+                        "winner": false
+                      }
+                    ],
                     "roster": {
                       "displayName": "Varvara Lepchenko / Anastasia Zolotareva",
                       "shortDisplayName": "V. Lepchenko / A. Zolotareva",
@@ -12664,6 +12761,213 @@
                                 "athlete"
                               ],
                               "href": "https://www.espn.com/tennis/player/_/id/6209/anastasia-zolotareva",
+                              "text": "Player Card",
+                              "shortText": "Player Card",
+                              "isExternal": false,
+                              "isPremium": false,
+                              "isHidden": false
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    "statistics": []
+                  },
+                  {
+                    "id": "4926-3042",
+                    "uid": "s:850~l:900~t:4926-3042",
+                    "type": "team",
+                    "order": 1,
+                    "homeAway": "home",
+                    "winner": true,
+                    "curatedRank": {
+                      "current": 1
+                    },
+                    "linescores": [
+                      {
+                        "value": 6.0,
+                        "winner": true
+                      },
+                      {
+                        "value": 6.0,
+                        "winner": true
+                      }
+                    ],
+                    "roster": {
+                      "displayName": "Zhibek Kulambayeva / Valeriya Strakhova",
+                      "shortDisplayName": "Z. Kulambayeva / V. Strakhova",
+                      "athletes": [
+                        {
+                          "guid": "b607541d-4036-3b31-893b-b7521d6e3d01",
+                          "displayName": "Zhibek Kulambayeva",
+                          "shortName": "Z. Kulambayeva",
+                          "fullName": "Zhibek Kulambayeva",
+                          "flag": {
+                            "href": "https://a.espncdn.com/i/teamlogos/countries/500/kaz.png",
+                            "alt": "Kazakhstan",
+                            "rel": [
+                              "country-flag"
+                            ]
+                          },
+                          "links": [
+                            {
+                              "language": "en-US",
+                              "rel": [
+                                "playercard",
+                                "desktop",
+                                "athlete"
+                              ],
+                              "href": "https://www.espn.com/tennis/player/_/id/4926/zhibek-kulambayeva",
+                              "text": "Player Card",
+                              "shortText": "Player Card",
+                              "isExternal": false,
+                              "isPremium": false,
+                              "isHidden": false
+                            }
+                          ]
+                        },
+                        {
+                          "guid": "0f4fc00e-a347-a248-085e-97c76b46b057",
+                          "displayName": "Valeriya Strakhova",
+                          "shortName": "V. Strakhova",
+                          "fullName": "Valeriya Strakhova",
+                          "flag": {
+                            "href": "https://a.espncdn.com/i/teamlogos/countries/500/ukr.png",
+                            "alt": "Ukraine",
+                            "rel": [
+                              "country-flag"
+                            ]
+                          },
+                          "links": [
+                            {
+                              "language": "en-US",
+                              "rel": [
+                                "playercard",
+                                "desktop",
+                                "athlete"
+                              ],
+                              "href": "https://www.espn.com/tennis/player/_/id/3042/valeriya-strakhova",
+                              "text": "Player Card",
+                              "shortText": "Player Card",
+                              "isExternal": false,
+                              "isPremium": false,
+                              "isHidden": false
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    "statistics": []
+                  }
+                ],
+                "tournamentId": 1038,
+                "type": {
+                  "id": "4",
+                  "text": "Women's Doubles",
+                  "slug": "womens-doubles"
+                },
+                "round": {
+                  "id": "6",
+                  "displayName": "Semifinal"
+                },
+                "wasSuspended": false
+              },
+              {
+                "id": "186921",
+                "uid": "s:850~l:900~e:1038-2026~c:186921",
+                "date": "2026-12-05T18:30Z",
+                "startDate": "2026-12-05T18:30Z",
+                "timeValid": true,
+                "recent": false,
+                "status": {
+                  "period": 1,
+                  "type": {
+                    "id": "1",
+                    "name": "STATUS_SCHEDULED",
+                    "state": "pre",
+                    "completed": false,
+                    "description": "Scheduled",
+                    "detail": "Sat, December 5th at 1:30 PM EST",
+                    "shortDetail": "12/5 - 1:30 PM EST"
+                  }
+                },
+                "venue": {
+                  "fullName": "Quito, Ecuador",
+                  "court": "Center Court"
+                },
+                "format": {
+                  "regulation": {
+                    "periods": 3
+                  }
+                },
+                "notes": [],
+                "geoBroadcasts": [],
+                "broadcasts": [],
+                "broadcast": "",
+                "competitors": [
+                  {
+                    "id": "2177-6769",
+                    "uid": "s:850~l:900~t:2177-6769",
+                    "type": "team",
+                    "order": 2,
+                    "homeAway": "away",
+                    "curatedRank": {
+                      "current": 2
+                    },
+                    "roster": {
+                      "displayName": "Laura Pigossi / Darja Semenistaja",
+                      "shortDisplayName": "L. Pigossi / D. Semenistaja",
+                      "athletes": [
+                        {
+                          "guid": "f0ca7d87-6d7b-69d7-c474-dbda6125ccf6",
+                          "displayName": "Laura Pigossi",
+                          "shortName": "L. Pigossi",
+                          "fullName": "Laura Pigossi",
+                          "flag": {
+                            "href": "https://a.espncdn.com/i/teamlogos/countries/500/bra.png",
+                            "alt": "Brazil",
+                            "rel": [
+                              "country-flag"
+                            ]
+                          },
+                          "links": [
+                            {
+                              "language": "en-US",
+                              "rel": [
+                                "playercard",
+                                "desktop",
+                                "athlete"
+                              ],
+                              "href": "https://www.espn.com/tennis/player/_/id/2177/laura-pigossi",
+                              "text": "Player Card",
+                              "shortText": "Player Card",
+                              "isExternal": false,
+                              "isPremium": false,
+                              "isHidden": false
+                            }
+                          ]
+                        },
+                        {
+                          "guid": "01c412fd-3167-3c78-88da-b5ebbfcd226d",
+                          "displayName": "Darja Semenistaja",
+                          "shortName": "D. Semenistaja",
+                          "fullName": "Darja Semenistaja",
+                          "flag": {
+                            "href": "https://a.espncdn.com/i/teamlogos/countries/500/lat.png",
+                            "alt": "Latvia",
+                            "rel": [
+                              "country-flag"
+                            ]
+                          },
+                          "links": [
+                            {
+                              "language": "en-US",
+                              "rel": [
+                                "playercard",
+                                "desktop",
+                                "athlete"
+                              ],
+                              "href": "https://www.espn.com/tennis/player/_/id/6769/darja-semenistaja",
                               "text": "Player Card",
                               "shortText": "Player Card",
                               "isExternal": false,
@@ -12748,80 +13052,6 @@
                           ]
                         }
                       ]
-                    },
-                    "statistics": []
-                  }
-                ],
-                "tournamentId": 1038,
-                "type": {
-                  "id": "4",
-                  "text": "Women's Doubles",
-                  "slug": "womens-doubles"
-                },
-                "round": {
-                  "id": "6",
-                  "displayName": "Semifinal"
-                },
-                "wasSuspended": false
-              },
-              {
-                "id": "186921",
-                "uid": "s:850~l:900~e:1038-2026~c:186921",
-                "date": "2026-12-06T05:00Z",
-                "startDate": "2026-12-06T05:00Z",
-                "timeValid": false,
-                "recent": false,
-                "status": {
-                  "period": 1,
-                  "type": {
-                    "id": "1",
-                    "name": "STATUS_SCHEDULED",
-                    "state": "pre",
-                    "completed": false,
-                    "description": "Scheduled",
-                    "detail": "M/d - 'TBD'",
-                    "shortDetail": "TBD"
-                  }
-                },
-                "venue": {
-                  "fullName": "Quito, Ecuador",
-                  "court": ""
-                },
-                "format": {
-                  "regulation": {
-                    "periods": 3
-                  }
-                },
-                "notes": [],
-                "geoBroadcasts": [],
-                "broadcasts": [],
-                "broadcast": "",
-                "competitors": [
-                  {
-                    "id": "-4",
-                    "uid": "s:850~l:900~a:-4",
-                    "type": "athlete",
-                    "order": 2,
-                    "homeAway": "away",
-                    "athlete": {
-                      "displayName": "TBD",
-                      "shortName": "TBD",
-                      "fullName": "TBD",
-                      "links": []
-                    },
-                    "statistics": []
-                  },
-                  {
-                    "id": "-3",
-                    "uid": "s:850~l:900~a:-3",
-                    "type": "athlete",
-                    "order": 1,
-                    "homeAway": "home",
-                    "athlete": {
-                      "displayName": "TBD",
-                      "shortName": "TBD",
-                      "fullName": "TBD",
-                      "links": []
                     },
                     "statistics": []
                   }
